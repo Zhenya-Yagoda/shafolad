@@ -1,0 +1,9 @@
+{% if form.errors %}
+  <div class="alert alert-error sl-error-summary" role="alert">
+    {% include "icons/alert-circle.svg" %}
+    <div>
+      <strong>Перевірте введені дані.</strong>
+      {% if form.non_field_errors %}<ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+{% endif %}

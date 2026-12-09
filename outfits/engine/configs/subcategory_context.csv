@@ -1,0 +1,31 @@
+﻿code;name;warmth_min;warmth_typ;warmth_max;f_max;liftable;heterogeneous;seasons;cold_limit;hot_limit;hot_ref;note
+tshirt;Футболка;1;1;1;1;1;0;winter|spring|summer|autumn;;;;"базовий верх; з піджаком може досягти рівня 2"
+polo;Поло;1;1;1;2;0;0;spring|summer|autumn;;;;
+top;Топ;1;1;1;1;1;0;spring|summer;;;;"базовий верх; з піджаком може досягти рівня 2"
+blouse;Блуза;1;1;1;3;0;0;winter|spring|summer|autumn;;;;
+shirt;Сорочка;2;2;2;3;0;0;winter|spring|summer|autumn;;;;
+longsleeve;Лонгслів;2;2;2;1;1;0;spring|autumn|winter;;;;"базовий верх; з піджаком може досягти рівня 2"
+turtleneck;Водолазка;2;2;2;2;0;0;autumn|winter|spring;;;;
+sweater;Светр;2;3;3;2;0;1;autumn|winter|spring;;;;тонкий або товстий: діапазон 2-3
+cardigan;Кардиган;2;2;2;2;0;0;spring|autumn|winter;;;;як середній шар не вище рівня 2
+sweatshirt;Світшот;3;3;3;1;0;0;autumn|winter|spring;;24;high;не піднімається піджаком
+hoodie;Худі;3;3;3;1;0;0;autumn|winter|spring;;24;high;не піднімається піджаком
+blazer;Піджак;1;1;2;3;0;1;winter|spring|summer|autumn;;;;легкий або щільніший: діапазон 1-2
+vest;Жилет;1;1;1;2;0;0;winter|spring|summer|autumn;;;;
+raincoat;Плащ;2;2;2;3;0;0;spring|summer|autumn;;;;
+jacket;Куртка;2;2;3;2;0;1;spring|autumn|winter;;24;low;джинсова або утеплена: діапазон 2-3
+coat;Пальто;2;3;3;3;0;1;autumn|winter|spring;;;;демісезонне або зимове: діапазон 2-3
+jeans;Джинси;2;2;2;2;0;0;winter|spring|summer|autumn;;;;
+trousers;Штани;2;2;2;3;0;0;winter|spring|summer|autumn;;;;
+shorts;Шорти;1;1;1;1;0;0;spring|summer;12;;;
+skirt;Спідниця;1;1;1;3;0;0;winter|spring|summer|autumn;;;;
+leggings;Легінси;1;1;1;1;0;0;winter|spring|summer|autumn;;;;
+dress;Сукня;2;2;2;3;0;0;winter|spring|summer|autumn;;;;
+jumpsuit;Комбінезон;2;2;2;2;0;0;spring|summer|autumn;;;;
+sneakers;Кросівки;2;2;2;2;0;0;winter|spring|summer|autumn;0;;;
+canvas_shoes;Кеди;2;2;2;1;0;0;spring|summer|autumn;8;;;
+shoes;Туфлі;2;2;2;3;0;0;winter|spring|summer|autumn;15;;;
+ankle_boots;Черевики;2;3;3;3;0;1;autumn|winter|spring;;;;легкі або утеплені: діапазон 2-3
+tall_boots;Чоботи;3;3;3;2;0;0;autumn|winter;;20;high;
+sandals;Босоніжки;1;1;1;3;0;0;spring|summer;15;;;відкрите взуття
+flat_sandals;Сандалі;1;1;1;1;0;0;spring|summer;15;;;відкрите взуття

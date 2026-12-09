@@ -1,0 +1,81 @@
+{% load static %}<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF8F0">
+  <title>{% block title %}Гардероб{% endblock %} · ШафоЛад</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B6B5C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 6a2 2 0 1 0 -4 0c0 1.667 .67 3 2 4h-.008l7.971 4.428a2 2 0 0 1 1.029 1.749v.823a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-.823a2 2 0 0 1 1.029 -1.749l7.971 -4.428'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'shafolad/css/bootstrap.min.css' %}?v=20261110e">
+  <link rel="stylesheet" href="{% static 'shafolad/css/shafolad.css' %}?v=20261127u">
+</head>
+{% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+<body class="{% if user.is_authenticated and user.role == 'user' %}sl-has-bottom-nav{% endif %} {% block body_class %}{% endblock %}">
+<a class="visually-hidden-focusable" href="#main">Перейти до вмісту</a>
+
+{% block header %}
+<header class="sl-header">
+  <div class="container sl-header-inner">
+    <a class="sl-logo" href="{% url 'wardrobe:home' %}" aria-label="ШафоЛад, на головну"><span class="sl-logo-shafo">Шафо</span><span class="sl-logo-lad">Лад</span></a>
+    <span class="sl-slogan d-none d-sm-inline">Є що вдягти</span>
+    <nav class="sl-nav" aria-label="Основна навігація">
+      {% if user.is_authenticated %}
+        {% if user.role == "user" %}
+          {% comment %}Повне верхнє меню - від 1200 px (d-xl-inline-flex); вужче - нижня панель із чотирьох розділів, а в шапці
+          лишаються «Параметри» й «Вийти». Активний розділ - за простором імен маршруту: вкладені сторінки підсвічують свій
+          основний розділ. У верхньому меню «Додати річ» і «Параметри» - окремі пункти, тож «Гардероб» на них не підсвічується.{% endcomment %}
+          <a class="sl-nav-link d-none d-xl-inline-flex" href="{% url 'wardrobe:item_list' %}" {% if ns == "wardrobe" and url_name != "item_create" and url_name != "profile_parameters" %}aria-current="page"{% endif %}>{% include "icons/hanger.svg" %}Гардероб</a>
+          <a class="sl-nav-link d-none d-xl-inline-flex" href="{% url 'outfits:recommendations' %}" {% if ns == "outfits" or ns == "outfit_genai" %}aria-current="page"{% endif %}>{% include "icons/sparkles.svg" %}Образи</a>
+          <a class="sl-nav-link d-none d-xl-inline-flex" href="{% url 'capsules:builder' %}" {% if ns == "capsules" %}aria-current="page"{% endif %}>{% include "icons/briefcase.svg" %}Капсули</a>
+          <a class="sl-nav-link d-none d-xl-inline-flex" href="{% url 'planner:calendar_period' %}" {% if ns == "planner" %}aria-current="page"{% endif %}>{% include "icons/calendar.svg" %}Календар</a>
+          <a class="sl-nav-link d-none d-xl-inline-flex" href="{% url 'wardrobe:item_create' %}" {% if url_name == "item_create" %}aria-current="page"{% endif %}>{% include "icons/plus.svg" %}Додати річ</a>
+          {% comment %}«Параметри» видно на всіх ширинах: на телефоні - іконка в шапці поруч із «Вийти», від 576 px - з підписом.{% endcomment %}
+          <a class="sl-nav-link sl-nav-params" href="{% url 'wardrobe:profile_parameters' %}" title="Параметри" {% if url_name == "profile_parameters" %}aria-current="page"{% endif %}>{% include "icons/adjustments-horizontal.svg" %}<span class="d-none d-sm-inline">Параметри</span><span class="visually-hidden d-sm-none">Параметри</span></a>
+        {% elif user.role == "admin" %}
+          {% comment %}Роль «адміністратор»: лише власні розділи, без користувацької навігації й нижньої панелі.
+          На телефоні - іконки з прихованим підписом (як «Параметри»), від 576 px - з підписом.{% endcomment %}
+          <a class="sl-nav-link" href="{% url 'administration:accounts' %}" title="Облікові записи" {% if ns == "administration" and url_name != "statistics" and url_name != "recommendation_analysis" %}aria-current="page"{% endif %}>{% include "icons/users.svg" %}<span class="d-none d-sm-inline">Облікові записи</span><span class="visually-hidden d-sm-none">Облікові записи</span></a>
+          <a class="sl-nav-link" href="{% url 'administration:statistics' %}" title="Статистика" {% if ns == "administration" and url_name == "statistics" %}aria-current="page"{% endif %}>{% include "icons/chart-bar.svg" %}<span class="d-none d-sm-inline">Статистика</span><span class="visually-hidden d-sm-none">Статистика</span></a>
+          <a class="sl-nav-link" href="{% url 'administration:recommendation_analysis' %}" title="Аналіз рекомендацій" {% if ns == "administration" and url_name == "recommendation_analysis" %}aria-current="page"{% endif %}>{% include "icons/sparkles.svg" %}<span class="d-none d-sm-inline">Аналіз рекомендацій</span><span class="visually-hidden d-sm-none">Аналіз рекомендацій</span></a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+          {% csrf_token %}
+          <button class="sl-nav-link sl-logout-btn" type="submit" title="Вийти">{% include "icons/logout.svg" %}<span class="d-none d-sm-inline">Вийти</span><span class="visually-hidden d-sm-none">Вийти</span></button>
+        </form>
+      {% else %}
+        <a class="sl-nav-link" href="{% url 'accounts:login' %}" {% if url_name == "login" %}aria-current="page"{% endif %}>Вхід</a>
+        <a class="sl-nav-link" href="{% url 'accounts:register' %}" {% if url_name == "register" %}aria-current="page"{% endif %}>Реєстрація</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
+<main id="main" class="container">
+  {% if messages %}
+    <div class="mb-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" role="{% if message.level >= 30 %}alert{% else %}status{% endif %}">
+        {% if message.level >= 40 %}{% include "icons/alert-circle.svg" %}{% elif message.level == 25 %}{% include "icons/circle-check.svg" %}{% else %}{% include "icons/info-circle.svg" %}{% endif %}
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if user.is_authenticated and user.role == "user" %}
+<nav class="sl-bottom-nav" aria-label="Основні розділи">
+  {% comment %}Чотири основні розділи; «Додати річ» - кнопкою на сторінці гардероба, «Параметри» - у шапці.{% endcomment %}
+  <a href="{% url 'wardrobe:item_list' %}" {% if ns == "wardrobe" and url_name != "profile_parameters" %}aria-current="page"{% endif %}>{% include "icons/hanger.svg" %}<span>Гардероб</span></a>
+  <a href="{% url 'outfits:recommendations' %}" {% if ns == "outfits" or ns == "outfit_genai" %}aria-current="page"{% endif %}>{% include "icons/sparkles.svg" %}<span>Образи</span></a>
+  <a href="{% url 'capsules:builder' %}" {% if ns == "capsules" %}aria-current="page"{% endif %}>{% include "icons/briefcase.svg" %}<span>Капсули</span></a>
+  <a href="{% url 'planner:calendar_period' %}" {% if ns == "planner" %}aria-current="page"{% endif %}>{% include "icons/calendar.svg" %}<span>Календар</span></a>
+</nav>
+{% endif %}
+<script src="{% static 'shafolad/js/shafolad.js' %}?v=20261127u" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+{% endwith %}
+</html>

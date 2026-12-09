@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Доступ заборонено{% endblock %}
+{% block content %}
+<div class="sl-empty mx-auto" style="max-width:560px">
+  <div class="sl-empty-icon">{% include "icons/lock.svg" %}</div>
+  <h1 class="h4">Доступ заборонено</h1>
+  <p>Ця сторінка недоступна для вашого облікового запису.</p>
+  <a class="btn btn-primary" href="{% url 'wardrobe:home' %}">На головну</a>
+</div>
+{% endblock %}

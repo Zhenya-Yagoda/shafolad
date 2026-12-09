@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Персональні параметри{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:820px">
+  <h1 class="h3 mb-1">Персональні параметри</h1>
+  <p class="text-muted mb-3">Персональні параметри зберігаються у вашому профілі та враховуються під час підбору образів, формування капсул і календарного планування.</p>
+
+  {% include "includes/form_errors.html" %}
+
+  {# Окрема форма погодних налаштувань: її поля розміщені в блоці нижче й прив'язані атрибутом form. #}
+  <form id="sl-weather-form" method="post" action="{% url 'wardrobe:profile_parameters' %}" novalidate>{% csrf_token %}</form>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <h2 class="sl-section-title">{% include "icons/map-pin.svg" %}Базова локація</h2>
+      {% with field=form.base_location_name %}
+      <div class="sl-field{% if field.errors %} has-error{% endif %} mb-0">
+        <label class="form-label" for="{{ field.id_for_label }}">Населений пункт</label>
+        {{ field }}
+        <div class="form-text">{{ field.help_text }}</div>
+        {{ form.geo_label }}{{ form.geo_lat }}{{ form.geo_lon }}
+        <div data-city-picker data-geocode-url="{% url 'outfits:weather_geocode' %}" data-saved="{% if form.initial.has_coords %}1{% endif %}">
+          <div class="form-text">Почніть вводити назву й оберіть населений пункт зі списку: тоді його координати збережуться для прогнозу погоди.</div>
+        </div>
+        {% for error in field.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+      </div>
+      {% endwith %}
+    </div></section>
+
+    <section class="sl-card mb-3" id="weather" data-weather-settings><div class="sl-card-body">
+      <details class="sl-weather-block"{% if weather_open %} open{% endif %}>
+        <summary class="sl-weather-summary">
+          <span class="sl-section-title mb-0">{% include "icons/temperature.svg" %}Погодні налаштування</span>
+          <span class="sl-weather-status text-muted small">{{ weather_form.status|capfirst }}</span>
+        </summary>
+        <p class="text-muted small mt-2">Змініть лише ті значення, які не відповідають вашим потребам. Решту параметрів система застосує автоматично.</p>
+        {% if weather_form.errors %}
+          <div class="sl-field-error mb-2" role="alert">{% include "icons/alert-circle.svg" %}<span>Налаштування не збережено: перевірте позначені значення.{% for error in weather_form.non_field_errors %} {{ error }}{% endfor %}</span></div>
+        {% endif %}
+        {% if weather_form.inactive %}
+          <p class="form-text sl-weather-note" role="note">Раніше збережені власні значення зараз не застосовуються. Після збереження діятимуть значення, показані в полях.</p>
+        {% endif %}
+
+        <div class="sl-weather-groups">
+          {% for title, hint, subgroups, has_errors, limits in weather_form.groups %}
+            <details class="sl-weather-group"{% if has_errors %} open{% endif %}>
+              <summary>{{ title }}</summary>
+              {% if hint %}<p class="form-text mt-0">{{ hint }}</p>{% endif %}
+              {% for subtitle, rows in subgroups %}
+                {% if subtitle %}<h3 class="sl-weather-subtitle">{{ subtitle }}</h3>{% endif %}
+                <ul class="sl-weather-list">
+                  {% for param, field, changed, suggested, note in rows %}
+                    <li class="sl-weather-row{% if field.errors %} has-error{% endif %}" data-weather-row>
+                      <label class="sl-weather-label" for="{{ field.id_for_label }}">{{ param.label }}</label>
+                      <div class="sl-weather-cell"><span class="sl-weather-bound">{{ param.bound }}</span>{{ field }}<span class="text-muted small">{{ param.unit }}</span></div>
+                      {% if note %}<p class="sl-weather-note-row form-text mb-0">{{ note }}</p>{% endif %}
+                      <div class="sl-weather-suggested small text-muted" data-weather-suggested{% if not changed %} hidden{% endif %}>
+                        <span>Запропоновано: {{ suggested }}</span>
+                        <button class="btn btn-link btn-sm p-0 sl-weather-reset" type="button" data-weather-reset>Повернути</button>
+                      </div>
+                      {% for error in field.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endfor %}
+              {% if limits %}
+                <details class="sl-weather-limits">
+                  <summary>Температурні межі взуття за утепленням</summary>
+                  <p class="form-text mb-1">Лише температурна придатність надворі й у дорозі; інші правила підбору (сезон, формальність, опади) діють окремо. Мін. – найнижча, макс. – найвища температура періоду.</p>
+                  <p class="form-text">Таблиця оновлюється після збереження налаштувань.</p>
+                  <table class="sl-weather-limits-table">
+                    <thead><tr><th scope="col">Взуття</th><th scope="col">Утеплення не вказано</th><th scope="col">«легкий»</th><th scope="col">«середній»</th><th scope="col">«теплий»</th></tr></thead>
+                    <tbody>
+                      {% for name, cells in limits %}
+                        <tr>
+                          <th scope="row">{{ name }}</th>
+                          {% for lines in cells %}
+                            <td data-label="{% cycle 'Утеплення не вказано' '«легкий»' '«середній»' '«теплий»' %}"><div>{% for line, nowrap in lines %}<span class="d-block{% if nowrap %} sl-nowrap{% endif %}">{{ line }}</span>{% endfor %}</div></td>
+                          {% endfor %}
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                  <ul class="form-text sl-weather-limits-notes">
+                    <li>«легкий» – діє ще межа «Холодно, потрібен верхній одяг» ({{ weather_form.effective_text.class_cold }} °C).</li>
+                    <li>«теплий» – діють ще межі «Взуття з утепленням «теплий»» ({{ weather_form.effective_text.warm_shoes }} °C) і «Спека» ({{ weather_form.effective_text.class_heat }} °C).</li>
+                    <li>Якщо утеплення не вказано, береться утеплення підкатегорії.</li>
+                  </ul>
+                </details>
+              {% endif %}
+            </details>
+          {% endfor %}
+        </div>
+        <p class="form-text">Дробові значення – через кому, наприклад 12,5. Порожнє поле – запропоноване значення.</p>
+
+        {% if weather_notice %}<div class="sl-weather-notice" role="status" data-weather-notice>{% include "icons/check.svg" %}<span>{{ weather_notice }}</span></div>{% endif %}
+        <div class="sl-sticky-actions">
+          <button class="btn btn-primary" type="submit" form="sl-weather-form" name="weather_action" value="save">{% include "icons/check.svg" %}Зберегти погодні налаштування</button>
+        </div>
+        {% if weather_form.changed_count or weather_form.inactive %}
+          <details class="sl-weather-restore mt-2">
+            <summary>Повернути всі запропоновані значення</summary>
+            <p class="small mb-2">Усі власні погодні значення буде видалено, діятимуть запропоновані системою значення.</p>
+            <button class="btn btn-outline-secondary" type="submit" form="sl-weather-form" name="weather_action" value="restore">Підтвердити</button>
+          </details>
+        {% endif %}
+      </details>
+    </div></section>
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <h2 class="sl-section-title">{% include "icons/palette.svg" %}Кольори</h2>
+      <p class="text-muted small">Бажані й небажані кольори впливають на порядок образів, що враховують ваші вподобання (добірка «Для вас»). Колір не може бути одночасно бажаним і небажаним.</p>
+
+      <fieldset class="mb-4">
+        <legend class="form-label">Бажані кольори</legend>
+        <div class="sl-swatches" data-exclusive-pair="unpreferred_colors">
+          {% for choice in form.preferred_colors %}
+            <label class="sl-swatch-option" for="{{ choice.id_for_label }}">{{ choice.tag }}<span class="sl-swatch" data-color="{{ choice.choice_label }}" aria-hidden="true"></span><span class="sl-swatch-name">{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {% for error in form.preferred_colors.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+      </fieldset>
+
+      <fieldset>
+        <legend class="form-label">Небажані кольори</legend>
+        <div class="sl-swatches sl-swatches-unpreferred" data-exclusive-pair="preferred_colors">
+          {% for choice in form.unpreferred_colors %}
+            <label class="sl-swatch-option" for="{{ choice.id_for_label }}">{{ choice.tag }}<span class="sl-swatch" data-color="{{ choice.choice_label }}" aria-hidden="true"></span><span class="sl-swatch-name">{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {% for error in form.unpreferred_colors.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+      </fieldset>
+    </div></section>
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <h2 class="sl-section-title">{% include "icons/hanger.svg" %}Підкатегорії</h2>
+      {% if form.preferred_subcategories.field.queryset.exists %}
+        <p class="text-muted small">Бажані підкатегорії впливають на порядок образів, що враховують ваші вподобання. Речі виключених підкатегорій не пропонуються в образах на сторінці «Образи» та в календарі.</p>
+        <fieldset class="mb-4">
+          <legend class="form-label">Бажані підкатегорії</legend>
+          <div class="sl-chips" data-exclusive-pair="excluded_subcategories">
+            {% for choice in form.preferred_subcategories %}
+              {% ifchanged choice.data.value.instance.category_id %}<span class="sl-chip-group">{{ choice.data.value.instance.category.name }}</span>{% endifchanged %}
+              <label class="sl-chip" for="{{ choice.id_for_label }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="form-label">Виключені підкатегорії</legend>
+          <div class="sl-chips" data-exclusive-pair="preferred_subcategories">
+            {% for choice in form.excluded_subcategories %}
+              {% ifchanged choice.data.value.instance.category_id %}<span class="sl-chip-group">{{ choice.data.value.instance.category.name }}</span>{% endifchanged %}
+              <label class="sl-chip sl-chip-excluded" for="{{ choice.id_for_label }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% else %}
+        <p class="text-muted mb-0">Довідник підкатегорій ще не заповнено.</p>
+      {% endif %}
+    </div></section>
+
+    <div class="sl-sticky-actions">
+      <button class="btn btn-primary" type="submit">{% include "icons/check.svg" %}Зберегти зміни</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

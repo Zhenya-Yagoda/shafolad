@@ -1,0 +1,28 @@
+# Основні залежності системи «ШафоЛад».
+# Робоче середовище: Windows 10, Python 3.12.3.
+#
+# Встановлення CPU-версії PyTorch:
+# python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+#
+# Зафіксовані версії транзитивних залежностей: constraints-windows-py312.txt.
+
+# Вебзастосунок та база даних
+Django==5.2.18
+psycopg[binary]==3.3.6
+python-dotenv==1.2.4
+Pillow==12.3.0
+numpy==2.5.4
+
+# Оцифрування та модель C
+torch==2.14.1
+transformers==5.19.0
+huggingface_hub==2.2.0
+rembg[cpu]==2.0.85
+onnxruntime==1.31.0
+scikit-image==0.26.0
+
+# Підтримка фотографій HEIC/HEIF
+pillow-heif==1.8.1
+
+# Транзитивна залежність бібліотек оцифрування
+scipy==1.18.1

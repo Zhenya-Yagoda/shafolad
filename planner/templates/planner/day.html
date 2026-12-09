@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{# «План дня»: події, підтверджені образи (_plan_card.html) і поточна рекомендація (_day_plan.html) лише за run=1. #}
+{% block title %}План дня {{ day|date:"d.m.Y" }}{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="day-title">
+  <div><h1 id="day-title">План дня: {{ day|date:"l, d.m.Y" }}</h1>
+    <p class="sl-hero-count">Подій: {{ events|length }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'planner:calendar_period' %}?start={{ day|date:'Y-m-d' }}">{% include "icons/calendar.svg" %}До календаря</a>
+    {% if last_plan_url %}<a class="btn btn-outline-secondary" href="{{ last_plan_url }}">До плану на вибрані дні</a>{% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'planner:calendar_event_new' %}?day={{ day|date:'Y-m-d' }}&amp;next={{ request.path|urlencode }}">{% include "icons/plus.svg" %}Додати подію</a>
+  </div>
+</section>
+{% include "planner/_confirm_result.html" %}
+<div data-planner-daypage data-day="{{ day|date:'Y-m-d' }}" data-status-url="{% url 'planner:calendar_plan_status' %}" data-plans="{% for pv in plan_views %}{{ pv.plan.slot }}:{{ pv.plan.pk }}:{{ pv.state }}{% if not forloop.last %},{% endif %}{% endfor %}">
+  <p class="small text-danger" data-stale-note hidden>Підтверджені образи цього дня змінилися після показу сторінки. <a href="{% url 'planner:calendar_day' day|date:'Y-m-d' %}">Оновити стан</a> (без нового підбору).</p>
+  <p class="small text-danger" data-state-note hidden>Стан актуальності підтверджених образів змінився після показу сторінки (склад образів той самий). <a href="{% url 'planner:calendar_day' day|date:'Y-m-d' %}">Оновити стан</a> (без нового підбору й без запиту погоди).</p>
+</div>
+{% if plan_views %}
+<section class="mb-3 sl-plan-block" aria-labelledby="plans-title">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0" id="plans-title">Підтверджені образи</h2>
+    {% if can_confirm %}<form method="post" action="{% url 'planner:calendar_plan_check' day|date:'Y-m-d' %}" class="ms-auto">{% csrf_token %}<input type="hidden" name="next" value="{% url 'planner:calendar_day' day|date:'Y-m-d' %}">
+      <button type="submit" class="btn btn-sm btn-outline-secondary">{% include "icons/refresh.svg" %}Перевірити актуальність</button></form>{% endif %}
+  </div>
+  <p class="small text-muted">Це збережений план - ваш вибір. Новий підбір, зміна погоди чи нові події його не змінюють; про зміни подій і речей система лише попередить. Погоду за поточним прогнозом можна перевірити кнопкою «Перевірити актуальність». Підтвердження не є записом носіння.{% if not can_confirm %} Минулий день: план лише для перегляду.{% endif %}</p>
+  <div class="sl-planner-alts">{% for pv in plan_views %}{% include "planner/_plan_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% if not run %}
+  {% if events %}
+  <section class="sl-card mb-3"><div class="sl-card-body">
+    <ul class="list-unstyled mb-2">{% for e in events %}<li class="{% if not e.included %}text-muted{% endif %}"><strong>{{ e.title }}</strong> · {{ e.time_label }} · {{ e.type_label }}{% if not e.included %} · не враховується{% endif %}{% if e.separate_outfit %} · окремий образ{% endif %}</li>{% endfor %}</ul>
+    <a class="btn btn-primary" href="?run=1">{% include "icons/sparkles.svg" %}Підібрати образи</a>
+    {% if can_confirm %}<p class="small text-muted mt-2 mb-0">Після підбору будь-який показаний образ (рекомендований чи альтернативу) можна підтвердити як план на цей день.</p>{% endif %}
+  </div></section>
+  {% else %}
+  <p>На цей день подій немає.</p>
+  {% endif %}
+{% elif replace_slot %}
+  <h2 class="h5">Інший образ лише для однієї групи <span class="small text-muted fw-normal">(не збережено)</span></h2>
+  <p class="small text-muted" data-replace-scope>Підібрано варіанти лише для {% if replace_slot == "main" %}основного образу{% else %}окремого образу{% endif %}. Інші групи цього дня не перебудовувалися, підтверджені образи не змінено. Заміна - кнопкою «Підтвердити заміну» з позначкою згоди. <a href="{% url 'planner:calendar_day' day|date:'Y-m-d' %}">Не замінювати</a></p>
+  {% include "planner/_day_plan.html" %}
+{% else %}
+  <h2 class="h5">Поточна рекомендація <span class="small text-muted fw-normal">(не збережено)</span></h2>
+  {% include "planner/_day_plan.html" %}
+{% endif %}
+{% if plan_views and can_confirm %}<template id="planner-pref-items">{% include "planner/_pref_item_options.html" %}</template>{% endif %}
+{% include "planner/_plan_genai_dialog.html" %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=8">
+{% if visualization_enabled %}<link rel="stylesheet" href="{% static 'outfit_visualization/board.css' %}?v=8">
+<script src="{% static 'outfit_visualization/board.js' %}?v=8" defer></script>{% endif %}
+<script src="{% static 'planner/planner.js' %}?v=8" defer></script>{% endblock %}

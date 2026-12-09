@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static wardrobe_analytics %}
+{% block title %}Статистика{% endblock %}
+{% comment %}
+Статистика: таблиці (administration/stats.py, s) і журнал подій (administration/metrics.py, m). Великі числа - поточний стан
+(від перемикача не залежать); рядки «за N днів» - події за вибраний період, лише там, де в таблиці є дата події.
+{% endcomment %}
+{% block content %}
+<section class="sl-hero sl-adm-hero" aria-labelledby="adm-stats-title">
+  <div>
+    <h1 id="adm-stats-title">Статистика</h1>
+    <p class="sl-hero-count">Агреговані показники всіх користувачів без доступу до їхніх особистих даних</p>
+  </div>
+</section>
+
+<div class="sl-adm-period">
+  <nav class="sl-adm-pills" aria-label="Період">
+    {% for key, label in s.periods %}<a href="?period={{ key }}" data-adm-period="{{ key }}" {% if key == s.period %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <p class="sl-adm-note">Великі числа – поточний стан; період впливає лише на рядки «{% if s.start %}{{ s.period_phrase }}» (з {{ s.start|date:"d.m.Y" }}){% else %}за період», тому для «Увесь час» вони не показуються{% endif %}.</p>
+</div>
+
+<div class="sl-adm-grid">
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-s-accounts" data-adm-section="accounts">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-accounts">{% include "icons/users.svg" %}Облікові записи</h2>
+    <div class="sl-adm-stats">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="users">{{ s.accounts.total }}</span><span class="sl-adm-label">{{ s.accounts.total|uk_plural:"користувач,користувачі,користувачів" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="active">{{ s.accounts.active }}</span><span class="sl-adm-label">{{ s.accounts.active|uk_plural:"активний,активні,активних" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="blocked">{{ s.accounts.blocked }}</span><span class="sl-adm-label">{{ s.accounts.blocked|uk_plural:"заблокований,заблоковані,заблокованих" }}</span></div>
+    </div>
+    {% if s.start %}<p class="sl-adm-period-line" data-adm="new-users">Нові реєстрації {{ s.period_phrase }}: <strong>{{ s.accounts.new }}</strong></p>{% endif %}
+    <p class="sl-adm-note">Без облікових записів адміністраторів.</p>
+  </div>
+</section>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-s-content" data-adm-section="content">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-content">{% include "icons/hanger.svg" %}Наповнення системи</h2>
+    <ul class="sl-adm-rows">
+      <li><span>Речі в гардеробах</span><strong data-adm="items">{{ s.content.items }}</strong>
+        {% if s.start %}<small data-adm="items-new">додано {{ s.period_phrase }}: {{ s.content.items_new }}</small>{% endif %}</li>
+      <li><span>Користувачі з непорожнім гардеробом</span><strong data-adm="owners">{{ s.content.owners }}</strong></li>
+      <li><span>Збережені капсули</span><strong data-adm="capsules">{{ s.content.capsules.total }}</strong>
+        {% if s.start %}<small data-adm="capsules-new">створено {{ s.period_phrase }}: {{ s.content.capsules.new }}</small>{% endif %}</li>
+      <li><span>Записи використання речей</span><strong data-adm="wear">{{ s.content.wear.total }}</strong>
+        {% if s.start %}<small data-adm="wear-new">внесено {{ s.period_phrase }}: {{ s.content.wear.new }}</small>{% endif %}</li>
+      <li><span>Підтверджені образи календаря на сьогодні й наступні дні</span><strong data-adm="plans">{{ s.content.plans_upcoming }}</strong></li>
+    </ul>
+    <p class="sl-adm-note">Разом із заблокованими користувачами. Видалені речі й капсули не враховуються.</p>
+  </div>
+</section>
+
+</div>
+
+{% include "administration/_journal_metrics.html" %}
+
+<div class="sl-adm-grid">
+{% include "administration/_rating_block.html" with r=s.outfit_ratings section="outfit-ratings" title="Оцінки образів" icon="star" unit="оцінок образів" jr=m.ratings.outfit jw=m.window %}
+{% include "administration/_rating_block.html" with r=s.capsule_ratings section="capsule-ratings" title="Оцінки капсул" icon="briefcase" unit="оцінок капсул" jr=m.ratings.capsule jw=m.window %}
+
+{% include "administration/_ai_agreement.html" with groups=s.ai_agreement %}
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-s-genai" data-adm-section="genai">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-genai">{% include "icons/sparkles.svg" %}ШІ-візуалізація</h2>
+    {% if not s.genai.records %}
+      <p class="sl-adm-empty" data-adm-empty="genai">Запитів на ШІ-візуалізацію ще не було.</p>
+    {% else %}
+    <div class="sl-adm-stats sl-adm-stats-3">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="genai-done">{{ s.genai.done }}</span><span class="sl-adm-label">{{ s.genai.done|uk_plural:"готове зображення,готові зображення,готових зображень" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="genai-users">{{ s.genai.users_done }}</span><span class="sl-adm-label">{{ s.genai.users_done|uk_plural:"користувач із зображеннями,користувачі із зображеннями,користувачів із зображеннями" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="genai-attempts">{{ s.genai.attempts }}</span><span class="sl-adm-label">{{ s.genai.attempts|uk_plural:"спроба звернення до Gemini,спроби звернення до Gemini,спроб звернення до Gemini" }} для наявних зображень</span></div>
+    </div>
+    <h3 class="sl-adm-subtitle">Стан зображень</h3>
+    <ul class="sl-adm-rows sl-adm-rows-compact" data-adm="genai-states">
+      <li><span>Готово</span><strong>{{ s.genai.done }}</strong></li>
+      <li><span>Помилка сервісу</span><strong data-adm="genai-failed">{{ s.genai.failed }}</strong></li>
+      <li><span>Результат невідомий (тайм-аут, обрив зв'язку)</span><strong data-adm="genai-unknown">{{ s.genai.unknown }}</strong></li>
+      {% if s.genai.pending %}<li><span>Генерується зараз</span><strong data-adm="genai-pending">{{ s.genai.pending }}</strong></li>{% endif %}
+    </ul>
+    {% endif %}
+    <details class="sl-adm-hint">
+      <summary>Подробиці</summary>
+      {% if m.available %}
+      <p class="mb-1">Запити за журналом (дані з {{ m.window.start|date:"d.m.Y" }}):</p>
+      <ul class="sl-adm-rows sl-adm-rows-compact" data-adm="genai-journal">
+        <li><span>Запити на створення зображення</span><strong data-adm="genai-requests">{{ m.genai.requests }}</strong></li>
+        <li><span>створено нове зображення</span><strong data-adm="genai-j-success">{{ m.genai.success }}</strong></li>
+        <li><span>помилка сервісу</span><strong data-adm="genai-j-error">{{ m.genai.error }}</strong></li>
+        <li><span>показано готове</span><strong data-adm="genai-j-reused">{{ m.genai.reused }}</strong></li>
+        <li><span>відхилено до звернення (згода, ліміт)</span><strong data-adm="genai-j-rejected">{{ m.genai.rejected }}</strong></li>
+        <li><span>Звернення до Gemini (щонайменше)</span><strong data-adm="genai-j-calls">{{ m.genai.api_calls }}</strong></li>
+      </ul>
+      {% endif %}
+      <ul>
+        <li>Готове зображення – один образ одного користувача; стан – останній для кожного зображення.</li>
+        <li>Спроби – звернення до Gemini для зображень, які зараз є в базі, зокрема невдалі й повторні. Повторний показ готового зображення спробою не є. Зображення видаляються разом з обліковим записом, тож це не повна історія звернень; період на ці числа не впливає.</li>
+        {% if m.available %}<li>Звернення до Gemini за журналом – нижня межа: збій одразу після звернення може не мати запису.</li>{% endif %}
+        <li>ШІ-оцінювання образів і капсул сюди не входить.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+</div>
+
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'administration/admin.css' %}?v=9">{% endblock %}

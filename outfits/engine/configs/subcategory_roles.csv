@@ -1,0 +1,51 @@
+﻿name;code;category;in_generation;roles;layer_group;accessory_group;polyvore_type;type_status;note
+Футболка;tshirt;Верх;1;top;base;;tops;confirmed;
+Поло;polo;Верх;1;top;base;;tops;confirmed;
+Сорочка;shirt;Верх;1;top;base;;tops;confirmed;
+Блуза;blouse;Верх;1;top;base;;tops;confirmed;
+Топ;top;Верх;1;top;base;;tops;confirmed;
+Лонгслів;longsleeve;Верх;1;top;base;;tops;confirmed;
+Водолазка;turtleneck;Верх;1;top;base;;tops;confirmed;
+Светр;sweater;Верх;1;top|mid;knit;;tops;confirmed;
+Світшот;sweatshirt;Верх;1;top|mid;knit;;tops;confirmed;
+Худі;hoodie;Верх;1;top|mid;knit;;tops;confirmed;
+Кардиган;cardigan;Верх;1;top|mid;knit;;outerwear;confirmed;"Категорія Django Верх, але у Polyvore кардигани (1846 предметів) мають тип outerwear; для моделі береться тип Polyvore"
+Піджак;blazer;Верхній одяг;1;mid|outer;structured;;outerwear;confirmed;
+Жилет;vest;Верхній одяг;1;mid|outer;structured;;tops;ambiguous;"У Polyvore vest (756 предметів) має тип tops, male vest (6 предметів) тип outerwear; для предметів Polyvore береться фактичний тип, для користувача за замовчуванням tops"
+Куртка;jacket;Верхній одяг;1;outer;heavy;;outerwear;confirmed;
+Пальто;coat;Верхній одяг;1;outer;heavy;;outerwear;confirmed;
+Плащ;raincoat;Верхній одяг;1;outer;heavy;;outerwear;confirmed;
+Джинси;jeans;Низ;1;bottom;;;bottoms;confirmed;
+Штани;trousers;Низ;1;bottom;;;bottoms;confirmed;
+Шорти;shorts;Низ;1;bottom;;;bottoms;confirmed;
+Спідниця;skirt;Низ;1;bottom;;;bottoms;confirmed;
+Легінси;leggings;Низ;1;bottom;;;bottoms;confirmed;
+Сукня;dress;Суцільний одяг;1;full_body;dress;;all-body;confirmed;
+Комбінезон;jumpsuit;Суцільний одяг;1;full_body;dress;;all-body;confirmed;
+Кросівки;sneakers;Взуття;1;shoes;;;shoes;confirmed;
+Черевики;ankle_boots;Взуття;1;shoes;;;shoes;confirmed;
+Туфлі;shoes;Взуття;1;shoes;;;shoes;confirmed;
+Босоніжки;sandals;Взуття;1;shoes;;;shoes;confirmed;
+Чоботи;tall_boots;Взуття;1;shoes;;;shoes;confirmed;
+Кеди;canvas_shoes;Взуття;1;shoes;;;shoes;confirmed;
+Сандалі;flat_sandals;Взуття;1;shoes;;;shoes;confirmed;
+Капці;slippers;Взуття;0;;;;shoes;confirmed;Домашнє взуття, не входить до генерації
+Сумка;bag;Аксесуари;1;accessory;;bag;bags;confirmed;
+Шапка;hat;Аксесуари;1;accessory;;headwear;hats;confirmed;
+Шарф;scarf;Аксесуари;1;accessory;;scarf;scarves;confirmed;
+Окуляри;sunglasses;Аксесуари;1;accessory;;eyewear;sunglasses;confirmed;
+Ремінь;belt;Аксесуари;1;accessory;;belt;accessories;confirmed;
+Рукавички;gloves;Аксесуари;1;accessory;;gloves;accessories;confirmed;
+Сережки;earrings;Аксесуари;1;accessory;;earrings;jewellery;proposed;Прикраса; підкатегорія в Django (міграція 0009)
+Намисто;necklace;Аксесуари;1;accessory;;necklace;jewellery;proposed;Прикраса; підкатегорія в Django (міграція 0009)
+Браслет;bracelet;Аксесуари;1;accessory;;bracelet;jewellery;proposed;Прикраса; підкатегорія в Django (міграція 0009)
+Каблучка;ring;Аксесуари;1;accessory;;ring;jewellery;proposed;Прикраса; підкатегорія в Django (міграція 0009)
+Годинник;watch;Аксесуари;1;accessory;;watch;jewellery;proposed;Прикраса; підкатегорія в Django (міграція 0009)
+Труси;panties;Білизна та панчішно-шкарпеткові вироби;0;;;;;not_used;Не входить до автоматичної генерації образів
+Бюстгальтер;bra;Білизна та панчішно-шкарпеткові вироби;0;;;;;not_used;Не входить до автоматичної генерації образів
+Шкарпетки;socks;Білизна та панчішно-шкарпеткові вироби;0;;;;;not_used;Не входить до автоматичної генерації образів
+Колготки;tights;Білизна та панчішно-шкарпеткові вироби;0;;;;;not_used;Не входить до автоматичної генерації образів
+Термобілизна;thermal_underwear;Білизна та панчішно-шкарпеткові вироби;0;;;;;not_used;Не входить до автоматичної генерації образів
+Піжама;pajamas;Домашній одяг;0;;;;;not_used;Не входить до автоматичної генерації образів
+Халат;robe;Домашній одяг;0;;;;;not_used;Не входить до автоматичної генерації образів
+Купальник;swimsuit;Купальний одяг;0;;;;;not_used;Не входить до автоматичної генерації образів

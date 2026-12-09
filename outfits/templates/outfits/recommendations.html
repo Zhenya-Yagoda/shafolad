@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Підбір образів{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="outfits-title">
+  <div>
+    <h1 id="outfits-title">Підбір образів</h1>
+    <p class="sl-hero-count">Предметів у гардеробі: {{ total_count }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'outfits:wear_list' %}">{% include "icons/calendar.svg" %}Історія використання</a>
+    <a class="btn btn-outline-secondary" href="{% url 'outfits:rating_list' %}">{% include "icons/star.svg" %}Оцінки образів</a>
+    {% if genai_enabled %}<a class="btn btn-outline-secondary" href="{% url 'outfit_genai:gallery' %}">{% include "icons/sparkles.svg" %}ШІ-зображення</a>{% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:builder' %}">{% include "icons/briefcase.svg" %}Капсули</a>
+  </div>
+</section>
+
+{% if result %}
+<div class="sl-card sl-card-latte sl-run-summary mb-3">
+  <div class="sl-card-body py-3 d-flex flex-wrap align-items-center gap-2">
+    <div class="sl-run-summary-text">
+      <strong>{{ summary.event }}</strong>
+      <span>· {{ summary.day|date:"d.m.Y" }}</span>
+      {% if summary.temps %}<span>· {{ summary.temps }}</span>{% endif %}
+      {% if summary.venue %}<span>· {{ summary.venue }}</span>{% endif %}
+      {% if summary.formality %}<span>· {{ summary.formality }}</span>{% endif %}
+      {% for line in result.weather_lines %}<p class="small mb-0 mt-1">{{ line }}</p>{% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-open-params>{% include "icons/pencil.svg" %}Змінити</button>
+  </div>
+</div>
+{% endif %}
+
+<details class="sl-params sl-card mb-3" id="params" {% if not result %}open{% endif %}>
+  <summary class="sl-params-summary">{% include "icons/adjustments-horizontal.svg" %}Параметри підбору</summary>
+  <form method="get" novalidate class="sl-card-body pt-0">
+    {% if form.errors %}
+      <div class="alert alert-error" role="alert">{% include "icons/alert-circle.svg" %}
+        <div><strong>Перевірте параметри.</strong>
+          {% if form.non_field_errors %}<ul class="mb-0">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <fieldset class="mb-4">
+      <legend class="sl-section-title">{% include "icons/calendar.svg" %}1. Подія</legend>
+      <div class="sl-event-grid">
+        {% for ev in form.events %}
+          <label class="sl-event-tile" data-formality="{{ ev.formality_label }}" data-venue="{{ ev.venue_label }}" data-venue-code="{{ ev.venue }}"
+                 data-formality-options="{{ ev.formality_options|join:',' }}">
+            <input type="radio" name="event" value="{{ ev.code }}" {% if form.event.value == ev.code %}checked{% endif %} required>
+            <span class="sl-event-body">{% include ev.icon %}<span>{{ ev.label }}</span></span>
+          </label>
+        {% endfor %}
+      </div>
+      {% for error in form.event.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>Оберіть подію.</span></div>{% endfor %}
+    </fieldset>
+
+    <fieldset class="mb-3">
+      <legend class="sl-section-title">{% include "icons/temperature.svg" %}2. Дата та погода</legend>
+      <div class="row g-2">
+        <div class="col-12 col-md-4">{% include "includes/field.html" with field=form.day %}</div>
+        <div class="col-6 col-md-4">{% include "includes/field.html" with field=form.t_min %}</div>
+        <div class="col-6 col-md-4">{% include "includes/field.html" with field=form.t_max %}</div>
+      </div>
+      <p class="form-text mt-0">Температуру можна ввести вручну або отримати за прогнозом. Якщо заповнено лише одне поле, друге вважається таким самим.
+        Без температури погодні правила не застосовуються, діють сезон дати, формальність і місце.</p>
+      <details class="sl-more sl-weather" data-weather {% if weather_state.label %}open{% endif %}
+               data-geocode-url="{% url 'outfits:weather_geocode' %}" data-forecast-url="{% url 'outfits:weather_forecast' %}"
+               data-home-name="{{ weather_home.name }}" data-home-lat="{{ weather_home.lat|default_if_none:'' }}"
+               data-home-lon="{{ weather_home.lon|default_if_none:'' }}">
+        <summary>Визначити погоду за містом</summary>
+        <div class="row g-2 mt-1 align-items-end">
+          <div class="col-12 col-md-5">
+            <label class="form-label small mb-1" for="weather-city">Місто</label>
+            <input class="form-control" id="weather-city" type="text" value="{{ weather_state.label|default:weather_home.name }}" placeholder="Почніть вводити назву">
+            <input type="hidden" name="w_label" id="weather-w-label" value="{{ weather_state.label }}">
+            <input type="hidden" name="w_lat" id="weather-w-lat" value="{{ weather_state.lat }}">
+            <input type="hidden" name="w_lon" id="weather-w-lon" value="{{ weather_state.lon }}">
+            <input type="hidden" name="w_auto" id="weather-w-auto" value="{{ weather_state.auto }}">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="weather-start">Час з (необов'язково)</label>
+            <input class="form-control" id="weather-start" name="w_start" type="time" value="{{ weather_state.start }}">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="weather-end">до</label>
+            <input class="form-control" id="weather-end" name="w_end" type="time" value="{{ weather_state.end }}">
+          </div>
+          <div class="col-12 col-md-3">
+            <button type="button" class="btn btn-outline-primary w-100" data-weather-fetch>{% include "icons/temperature.svg" %}Отримати прогноз</button>
+          </div>
+        </div>
+        <div class="sl-analyze-status" data-weather-status role="status" aria-live="polite"></div>
+        <p class="form-text mb-0">Місто тут змінюється лише для цього підбору; місто в профілі не змінюється.
+          Без часу береться інтервал 08:00–20:00, з часом – інтервал події з запасом 1 год.</p>
+      </details>
+    </fieldset>
+
+    <details class="sl-more mb-3" {% if form.formality.value or form.venue.value or form.formality.errors or form.venue.errors %}open{% endif %}>
+      <summary>Додаткові параметри</summary>
+      <div class="row g-2 mt-1">
+        <div class="col-md-6">
+          {% include "includes/field.html" with field=form.formality %}
+          <div class="form-text" data-default-formality></div>
+        </div>
+        <div class="col-md-6">
+          {% include "includes/field.html" with field=form.venue %}
+          <div class="form-text" data-default-venue></div>
+        </div>
+      </div>
+    </details>
+
+    <button class="btn btn-primary" type="submit">{% include "icons/sparkles.svg" %}Підібрати образи</button>
+  </form>
+</details>
+
+{% if result %}
+  {% if result.error %}
+    <div class="alert alert-error" role="alert">{% include "icons/alert-circle.svg" %}<span>{{ result.error }}</span></div>
+  {% elif not result.outfits %}
+    <section class="sl-empty" aria-labelledby="empty-title">
+      <div class="sl-empty-icon">{% include "icons/hanger.svg" %}</div>
+      <h2 id="empty-title">Образів для цих умов немає</h2>
+      {% for line in result.empty_reasons %}<p class="mb-2">{{ line }}</p>{% endfor %}
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        <button type="button" class="btn btn-outline-secondary" data-open-params>{% include "icons/adjustments-horizontal.svg" %}Змінити параметри</button>
+        <a class="btn btn-primary" href="{% url 'wardrobe:item_create' %}">{% include "icons/plus.svg" %}Додати річ</a>
+      </div>
+    </section>
+  {% else %}
+    <p class="text-muted small mb-2">{{ result.defaults_text }}</p>
+    {% if columns %}
+    <p class="small text-muted mb-2">Обидві добірки враховують погоду й подію, а образи в них не повторюються.</p>
+    <div class="sl-strategy-grid" data-strategy-grid>
+      {% for col in columns %}
+      <header class="sl-strategy-head sl-strategy-{{ col.code|lower }}" id="strategy-{{ col.code }}-head">
+        <h2 class="h5 mb-1" id="strategy-{{ col.code }}">{{ col.title }}</h2>
+        <p class="small mb-0">{{ col.subtitle }}</p>
+        {% if col.note %}<p class="small mb-0 mt-2" role="note">{{ col.note }}</p>{% endif %}
+      </header>
+      {% for outfit in col.outfits %}
+      <div class="sl-strategy-cell sl-strategy-{{ col.code|lower }}{% if forloop.counter > 2 %} sl-strategy-extra{% endif %}"
+           style="--sl-row: {{ forloop.counter|add:1 }}" role="group" aria-labelledby="strategy-{{ col.code }} outfit-{{ outfit.rank }}">
+        {% include "outfits/_outfit_card.html" %}
+      </div>
+      {% empty %}
+      <p class="sl-strategy-cell sl-strategy-{{ col.code|lower }} small mb-0" style="--sl-row: 2">У цій добірці додаткових образів не знайшлося.</p>
+      {% endfor %}
+      {% if col.outfits|length > 2 %}
+      <button type="button" class="btn btn-outline-secondary sl-strategy-more sl-strategy-{{ col.code|lower }}" data-show-more="{{ col.code|lower }}"
+              aria-expanded="false">Показати ще в блоці «{{ col.title }}» ({{ col.outfits|length|add:"-2" }})</button>
+      {% endif %}
+      {% endfor %}
+      {% if columns.0.outfits|length > 2 or columns.1.outfits|length > 2 %}
+      <button type="button" class="btn btn-outline-secondary sl-strategy-more-all" data-show-more="all" aria-expanded="false">Показати ще</button>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="sl-outfit-grid">
+      {% for outfit in result.outfits|slice:":3" %}{% include "outfits/_outfit_card.html" %}{% endfor %}
+    </div>
+    {% if result.outfits|length > 3 %}
+      <details class="sl-more-outfits">
+        <summary class="btn btn-outline-secondary">Показати ще ({{ result.outfits|length|add:"-3" }})</summary>
+        <div class="sl-outfit-grid">
+          {% for outfit in result.outfits|slice:"3:" %}{% include "outfits/_outfit_card.html" %}{% endfor %}
+        </div>
+      </details>
+    {% endif %}
+    {% endif %}
+  {% endif %}
+  {% if result.outfits %}{% include "outfits/_rating_dialog.html" %}{% if genai_enabled %}{% include "outfit_genai/_dialog.html" %}{% endif %}{% endif %}
+  {% if result.excluded %}
+    {% for line in excluded_lines %}<p class="form-text mt-3 mb-0">{{ line }}</p>{% endfor %}
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'outfits/outfits.js' %}?v=20261119a" defer></script>
+<link rel="stylesheet" href="{% static 'outfits/strategies.css' %}?v=8">
+<script src="{% static 'outfits/ratings.js' %}?v=2" defer></script>
+<script src="{% static 'outfits/strategies.js' %}?v=1" defer></script>
+{% endblock %}

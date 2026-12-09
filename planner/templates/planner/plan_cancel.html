@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Скасувати підтвердження образу{% endblock %}
+{% block content %}
+<section class="sl-card" aria-labelledby="cancel-title"><div class="sl-card-body">
+  <h1 class="h5" id="cancel-title">Скасувати підтвердження образу?</h1>
+  <p>{% if pv.plan.separate %}Окремий образ{% else %}Основний образ дня{% endif %} на {{ day|date:"d.m.Y" }}: {% for title, time in pv.events %}«{{ title }}»{% if not forloop.last %}, {% endif %}{% endfor %}. Події, речі й записи носіння не зміняться.</p>
+  {% include "planner/_plan_thumbs.html" %}
+  <form method="post" class="d-flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-danger">{% include "icons/trash.svg" %}Скасувати підтвердження</button>
+    <a class="btn btn-outline-secondary" href="{% if next %}{{ next }}{% else %}{% url 'planner:calendar_day' day|date:'Y-m-d' %}{% endif %}">Залишити</a>
+  </form>
+</div></section>
+{% endblock %}

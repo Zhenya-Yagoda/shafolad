@@ -1,0 +1,34 @@
+# Вимірювання покриття коду автоматизованими тестами системи «ШафоЛад».
+#
+# Враховується програмний код застосунків, алгоритмічних модулів і команд керування.
+# Виключаються міграції, файли тестів та інфраструктура тестового середовища.
+# Допоміжні скрипти й шаблони інтерфейсу не входять до області вимірювання.
+# Вимірюється покриття рядків та гілок виконання коду.
+
+[run]
+branch = True
+relative_files = True
+source =
+    accounts
+    administration
+    capsules
+    config
+    outfit_genai
+    outfit_visualization
+    outfits
+    planner
+    wardrobe
+omit =
+    */migrations/*
+    */tests.py
+    */tests_*.py
+    config/settings_test.py
+    config/test_runner.py
+
+[report]
+show_missing = True
+skip_empty = True
+precision = 1
+
+[html]
+title = ШафоЛад: покриття коду автоматизованими тестами

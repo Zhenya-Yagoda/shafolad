@@ -1,0 +1,29 @@
+/* ШІ-візуалізація капсули: перегляд по одному, колаж, вікно вибору й генерації. */
+.sl-capviz-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; align-items: center; }
+.sl-capviz-figure { text-align: center; }
+.sl-capviz-zoom { border: 0; padding: 0; background: none; cursor: zoom-in; display: inline-block; max-width: 100%; }
+.sl-capviz-figure img { max-width: 100%; max-height: 32rem; height: auto; border-radius: var(--sl-radius-card); background: var(--sl-latte); }
+.sl-capviz-items { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .75rem; }
+.sl-capviz-collage { display: block; max-width: 100%; height: auto; border-radius: var(--sl-radius-btn); border: 1px solid var(--sl-border); }
+.sl-capviz-dialog { border: 0; border-radius: var(--sl-radius-card); padding: 0; width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--sl-surface); color: var(--sl-text); }
+.sl-capviz-dialog::backdrop, .sl-capviz-zoom-dialog::backdrop { background: rgba(60, 40, 30, .45); }
+.sl-capviz-list { max-height: 22rem; overflow-y: auto; border: 1px solid var(--sl-border); border-radius: var(--sl-radius-btn);
+  padding: .5rem .75rem; }
+.sl-capviz-group + .sl-capviz-group { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--sl-border); }
+.sl-capviz-badge { display: inline-block; font-size: .75rem; padding: 0 .4rem; border-radius: var(--sl-radius-pill);
+  background: var(--sl-latte); color: var(--sl-text-muted); margin-left: .25rem; }
+.sl-capviz-badge.is-done { background: var(--sl-success-bg); color: var(--sl-success-text); }
+.sl-capviz-badge.is-failed { background: var(--sl-error-bg); color: var(--sl-error-text); }
+.sl-capviz-progress { width: 100%; height: .6rem; accent-color: var(--sl-mocha); }
+.sl-capviz-zoom-dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+.sl-capviz-zoom-dialog img { display: block; max-width: 96vw; max-height: 92vh; border-radius: var(--sl-radius-btn); }
+.sl-capviz-zoom-close { position: absolute; top: .5rem; right: .5rem; }
+.sl-capviz-status { display: inline-block; font-size: .8rem; font-weight: 600; padding: .1rem .6rem; border-radius: var(--sl-radius-pill);
+  background: var(--sl-latte); color: var(--sl-text); }
+.sl-capviz-status.is-running::after { content: "…"; }
+.sl-capviz-status.is-done { background: var(--sl-success-bg); color: var(--sl-success-text); }
+.sl-capviz-status.is-done::before { content: "✓ "; }
+.sl-capviz-status.is-partial { background: var(--sl-warning-bg, var(--sl-latte)); color: var(--sl-warning-text, var(--sl-text)); }
+.sl-capviz-status.is-failed { background: var(--sl-error-bg); color: var(--sl-error-text); }
+@media (max-width: 575.98px) { .sl-capviz-stage { gap: .35rem; } .sl-capviz-nav { padding: .25rem .5rem; } }

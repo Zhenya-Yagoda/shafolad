@@ -1,0 +1,18 @@
+{% comment %}
+Один день на сторінці «План на вибрані дні»: групи подій (вибір, підтвердження, заміна) і підтверджені образи без
+поточної групи. Без run - лише склад груп і стан підтверджень (без підбору й погоди).
+{% endcomment %}
+<div class="sl-planner-summary" data-planner-plan="{{ day|date:'Y-m-d' }}">
+{% if not plan or not plan.groups %}
+  {% if not orphan_plans %}<p class="small text-muted mb-0">{% if events %}Усі події дня не враховуються.{% else %}Подій немає.{% endif %}</p>{% endif %}
+{% else %}
+  {% for g in plan.groups %}{% include "planner/_group_card.html" %}{% endfor %}
+{% endif %}
+{% for pv in orphan_plans %}
+  <div class="sl-planner-summary-group" data-orphan="{{ pv.plan.pk }}">
+    <p class="small mb-1"><strong>Підтверджений образ без поточної групи:</strong> {% for title, time in pv.events %}{{ title }} ({{ time }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p class="small mb-1">{% include "planner/_plan_state.html" %}</p>
+    {% include "planner/_plan_thumbs.html" %}
+  </div>
+{% endfor %}
+</div>

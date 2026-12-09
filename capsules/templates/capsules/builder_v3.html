@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static %}
+{# Конструктор капсули: форма параметрів (поля показує capsules_v3.js, усі значення перевіряє сервер), #}
+{# збереження чернетки за токеном, результат і оцінювання. #}
+{% block title %}Капсула{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="capsules-v3-title">
+  <div><h1 id="capsules-v3-title">Капсула</h1>
+    <p class="sl-hero-count">Підберіть компактний набір речей для подорожі або сезону</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:list' %}">{% include "icons/briefcase.svg" %}Мої капсули</a>
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:rating_list' %}">{% include "icons/star.svg" %}Оцінені капсули</a>
+    <a class="btn btn-outline-secondary" href="{% url 'outfits:recommendations' %}">{% include "icons/sparkles.svg" %}Образи на день</a>
+  </div>
+</section>
+{% if reform_note %}<div class="alert alert-info" data-reform-note><div>{{ reform_note }}</div></div>{% endif %}
+{% if legacy_source %}<div class="alert alert-info" data-legacy-source><div>Капсулу «{{ legacy_source.title }}» створено попередньою версією конструктора, тому її параметри не перенесено. Задайте параметри нової капсули.</div></div>{% endif %}
+{% if replace_target %}<div class="alert alert-info"><div>Сформувати повторно капсулу «{{ replace_target.title }}». Поки ви не підтвердите заміну, збережений варіант не зміниться.</div></div>{% endif %}
+{% if error %}<div class="alert alert-error" role="alert"><div>{{ error }}</div></div>{% endif %}
+
+<details class="sl-card sl-card-latte sl-help mb-3" data-capsule-help>
+  <summary class="sl-params-summary">Як працюють капсули?</summary>
+  <div class="sl-help-body">
+    <p><strong>Капсула</strong> – набір речей, з яких можна скласти кілька образів для подорожі або сезону.</p>
+    <p><strong>Образ</strong> – поєднання верху й низу або окрема сукня.</p>
+    <p><strong>Комплект</strong> – готовий варіант образу з взуттям, додатковими шарами одягу й аксесуарами. Один образ може мати кілька комплектів для різної погоди чи подій.</p>
+    <p class="mb-0">Якщо встановити обмеження кількості речей, система спочатку врахує погодні умови й заплановані події, а потім сформує стільки різних образів, скільки буде можливо.</p>
+  </div>
+</details>
+
+<details class="sl-params sl-card mb-3" id="params" {% if not result %}open{% endif %}>
+  <summary class="sl-params-summary">{% include "icons/adjustments-horizontal.svg" %}Параметри капсули</summary>
+  <form method="post" novalidate class="sl-card-body pt-0" data-capsule-v3-form
+        data-geocode-url="{% url 'outfits:weather_geocode' %}">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-error" role="alert"><div><strong>Перевірте параметри.</strong>
+      <ul class="mb-0">{% for field in form %}{% for msg in field.errors %}<li>{% if field.label %}{{ field.label }}: {% endif %}{{ msg }}</li>{% endfor %}{% endfor %}{% for msg in form.non_field_errors %}<li>{{ msg }}</li>{% endfor %}</ul>
+    </div></div>{% endif %}
+    {{ form.manual_conditions }}{{ form.excluded }}{{ form.replace_id }}{{ form.city_label }}{{ form.city_lat }}{{ form.city_lon }}
+    {{ variant_defaults|json_script:"capsule-v3-defaults" }}
+
+    <fieldset class="mb-4">
+      <legend class="sl-section-title">{% include "icons/briefcase.svg" %}1. Вид капсули</legend>
+      <div role="radiogroup" aria-label="Вид капсули">
+        {% for radio in form.kind %}<div class="form-check form-check-inline">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+      </div>
+      <div class="mt-2" data-show-kind="travel">
+        <span class="form-label d-block">{{ form.travel_variant.label }}</span>
+        <div role="radiogroup" aria-label="{{ form.travel_variant.label }}">
+          {% for radio in form.travel_radios %}<div class="form-check form-check-inline">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+        </div>
+        <p class="form-text mb-0" data-variant-hint="city">Для прогулянок і справ у місті. За потреби можна додати особливу подію.</p>
+        <p class="form-text mb-0" data-variant-hint="business">Лише робочі образи у вибраному дрескоді з урахуванням погоди. Прогулянки й особливі події до ділової поїздки не додаються: для них оберіть «Місто».</p>
+      </div>
+      <div class="mt-2" data-show-kind="seasonal">
+        <span class="form-label d-block">{{ form.character.label }}</span>
+        <div role="radiogroup" aria-label="{{ form.character.label }}">
+          {% for radio in form.character_radios %}<div class="form-check form-check-inline">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+        </div>
+        <p class="form-text mb-0" data-variant-hint="casual">Для прогулянок і щоденних справ.</p>
+        <p class="form-text mb-0" data-variant-hint="work">Для роботи або навчання.</p>
+      </div>
+      <div class="row g-2 mt-1" data-show-work>
+        <div class="col-12 col-md-4" data-show-work-event>{% include "includes/field.html" with field=form.work_event %}</div>
+        <div class="col-12 col-md-5">{% with field=form.work_formality %}
+          <div class="sl-field{% if field.errors %} has-error{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}"><span data-dresscode-for="business">Який дрескод для роботи?</span><span data-dresscode-for="study">{{ field.label }}</span></label>
+            {{ field }}
+            <div class="form-text" data-dresscode-for="business">За замовчуванням – напівформальний.</div>
+            <div class="form-text" data-dresscode-for="study">{{ field.help_text }}</div>
+            {% for error in field.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+          </div>{% endwith %}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="sl-section-title">{% include "icons/hanger.svg" %}2. Кількість образів</legend>
+      <div class="row g-2">
+        <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.outfits %}</div>
+      </div>
+      <p class="form-text text-danger" data-n-days-warning hidden></p>
+      <div data-hide-business>
+        <div class="form-check mt-2">{{ form.dressy }}<label class="form-check-label" for="{{ form.dressy.id_for_label }}">{{ form.dressy.label }}</label></div>
+        <div class="row g-2 mt-1" data-show-dressy>
+          <div class="col-12 col-md-5">{% include "includes/field.html" with field=form.dressy_event %}</div>
+          <div class="col-6 col-md-4">{% include "includes/field.html" with field=form.dressy_outfits %}</div>
+        </div>
+      </div>
+      <p class="form-text mt-2 mb-0" data-show-business>Для ділової поїздки всі образи формуються для роботи. Особливі події тут не додаються.</p>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="sl-section-title">{% include "icons/temperature.svg" %}3. Погода</legend>
+      <div role="radiogroup" aria-label="Погода">
+        {% for radio in form.weather_mode %}<div class="form-check form-check-inline"{% if radio.data.value == "forecast" %} data-show-kind="travel"{% endif %}>{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+      </div>
+      <div class="sl-weather-panel" data-show-weather="season manual">
+        <div class="row g-2">
+          <div class="col-12 col-md-5">{% include "includes/field.html" with field=form.season %}</div>
+        </div>
+        <p class="form-text mb-0" data-show-weather="season">{{ season_note }}</p>
+        <div data-show-weather="manual">
+          <p class="form-text">Для кожного діапазону буде підібрано щонайменше один відповідний образ.</p>
+          <div class="table-responsive"><table class="table table-sm align-middle sl-manual-table">
+            <thead><tr><th scope="col">Мінімальна, °C</th><th scope="col">Максимальна, °C</th><th scope="col"><span class="visually-hidden">Дія</span></th></tr></thead>
+            <tbody data-manual-rows></tbody></table></div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-add-manual>+ Додати діапазон</button>
+        </div>
+      </div>
+      <div class="sl-weather-panel" data-show-weather="forecast">
+        <div class="row g-2">
+          <div class="col-12 col-md-5">{% include "includes/field.html" with field=form.city %}</div>
+          <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.start %}</div>
+          <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.days %}</div>
+        </div>
+        <p class="form-text mb-0">Погоду визначимо за прогнозом для вибраного міста й дат.</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-3">
+      <legend class="sl-section-title">{% include "icons/hanger.svg" %}4. Речі</legend>
+      <span class="form-label d-block">{{ form.accessories.label }}</span>
+      <div class="sl-acc-grid">{% for cb in form.accessories %}<div class="form-check">{{ cb.tag }}<label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}</div>
+      <p class="form-text">Вибрані групи аксесуарів будуть у кожному комплекті.</p>
+      <div class="col-12 col-md-4">{% include "includes/field.html" with field=form.max_items %}</div>
+      {% if excluded_items %}<p class="small mt-2 mb-0">Вилучено:
+        {% for it in excluded_items %}<span class="sl-status">{{ it.subcategory.name }}{% if it.color %}, {{ it.color.name|lower }}{% endif %}</span>{% endfor %}
+        <button type="button" class="btn btn-sm btn-link" data-clear-excluded>Повернути всі</button></p>{% endif %}
+    </fieldset>
+    <button type="submit" class="btn btn-primary" data-capsule-submit>{% include "icons/sparkles.svg" %}Сформувати капсулу</button>
+    <span class="form-text ms-2" data-capsule-wait hidden>Триває підбір образів…</span>
+  </form>
+</details>
+
+<div class="alert alert-info" data-capsule-busy hidden role="status"><div>Формуємо капсулу знову…</div></div>
+{% if result %}
+<form method="post" action="{% url 'capsules:save' %}" class="sl-card mb-3">
+  <div class="sl-card-body d-flex flex-wrap align-items-end gap-2">
+    {% csrf_token %}<input type="hidden" name="token" value="{{ draft_token }}">
+    <div class="flex-grow-1"><label class="form-label" for="capsule-title">Назва капсули</label>
+      <input class="form-control" id="capsule-title" name="title" maxlength="120" value="{{ draft_title }}"></div>
+    <button type="submit" name="mode" value="new" class="btn btn-primary">{% include "icons/check.svg" %}Зберегти{% if replace_target %} як нову{% endif %}</button>
+    {% if replace_target %}<input type="hidden" name="replace_id" value="{{ replace_target.pk }}">
+      <button type="submit" name="mode" value="replace" class="btn btn-outline-primary" data-confirm="Замінити капсулу «{{ replace_target.title }}» цим результатом?">{% include "icons/refresh.svg" %}Замінити збережену</button>{% endif %}
+  </div>
+</form>
+<p class="small text-muted">{{ result.kind_label }}</p>
+{% if excluded_items %}<div class="sl-excluded-note small mb-3" data-excluded-summary>
+  <span class="text-muted">Вилучено з підбору:</span>
+  {% for it in excluded_items %}{{ it.subcategory.name }}{% if it.color %} ({{ it.color.name|lower }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+  · <button type="button" class="btn btn-sm btn-link p-0 align-baseline" data-clear-excluded>Повернути всі</button>
+</div>{% endif %}
+{% include "capsules/_universal_result.html" with can_exclude=True %}
+{# Оцінювання (власне й ШІ) - лише для результату з хоча б одним образом #}
+{% if result.outfits %}{% include "capsules/_rating_section.html" with token=draft_token %}
+{% if ai_eval %}{% include "outfit_genai/_capsule_eval.html" %}{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'capsules/capsules_v3.css' %}?v=12"><script src="{% static 'capsules/capsules_v3.js' %}?v=9" defer></script>
+<script src="{% static 'capsules/capsule_rating.js' %}?v=2" defer></script>
+<script src="{% static 'outfit_genai/capsule_eval.js' %}?v=1" defer></script>{% endblock %}

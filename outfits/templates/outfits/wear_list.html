@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static wardrobe_analytics %}
+{% block title %}Історія використання{% endblock %}
+{% comment %}
+Історія підтверджених використань: компактні картки записів (дата, кількість речей, «Виправити»), до {{ preview }}
+невеликих фото й розгортання повного складу з назвами. Порядок - за датою (найновіші вгорі). Лише подання.
+{% endcomment %}
+{% block content %}
+<section class="sl-hero"><div><h1>Історія використання</h1>
+  {% if records %}<ul class="sl-wear-stats" aria-label="Підсумок">
+    <li><span class="sl-wear-num" data-wear="records">{{ records|length }}</span> {{ records|length|uk_plural:"запис,записи,записів" }}</li>
+    <li><span class="sl-wear-num" data-wear="uses">{{ uses }}</span> {{ uses|uk_plural:"використання,використання,використань" }} речей</li>
+  </ul>{% endif %}</div>
+  <a class="btn btn-primary" href="{% url 'outfits:wear_create' %}">{% include "icons/plus.svg" %}Додати запис</a></section>
+{% if not records %}
+  <section class="sl-empty"><div class="sl-empty-icon">{% include "icons/calendar.svg" %}</div>
+    <h2>Записів ще немає</h2><p>Позначте образ як ношений на сторінці «Образи» або додайте запис вручну.</p></section>
+{% else %}
+  <ol class="sl-wear-list list-unstyled">
+  {% for record in records %}
+  {% with lines=record.lines.all %}
+  <li class="sl-card sl-wear-record" id="wear-{{ record.pk }}" data-wear-record>
+    <div class="sl-wear-head">
+      <span class="sl-wear-date"><strong>{{ record.worn_on|date:"d.m.Y" }}</strong> <span class="sl-wear-muted sl-wear-weekday">{{ record.worn_on|date:"l"|lower }}</span></span>
+      <span class="sl-wear-muted" data-wear-count>{{ lines|length }} {{ lines|length|uk_plural:"річ,речі,речей" }}</span>
+      <a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'outfits:wear_edit' record.pk %}">{% include "icons/pencil.svg" %}Виправити</a>
+    </div>
+    <ul class="sl-wear-thumbs list-unstyled" data-wear-thumbs>
+      {% for line in lines|slice:preview_slice %}<li><a href="{% url 'wardrobe:item_detail' line.item.pk %}" title="{{ line.item.subcategory.name }}{% if line.item.color %} ({{ line.item.color.name|lower }}){% endif %}"><img src="{% url 'wardrobe:item_photo' line.item.pk %}" alt="{{ line.item.subcategory.name }}" width="56" height="56" loading="lazy"></a></li>{% endfor %}
+      {% if lines|length > preview %}<li class="sl-wear-more" aria-hidden="true">+{{ lines|length|add:preview_neg }}</li>{% endif %}
+    </ul>
+    <details class="sl-wear-details" data-wear-details>
+      <summary>{% if lines|length > preview %}Показати всі ({{ lines|length }}){% else %}Показати назви{% endif %}</summary>
+      <ul class="sl-wear-items list-unstyled">
+        {% for line in lines %}<li><a href="{% url 'wardrobe:item_detail' line.item.pk %}"><img src="{% url 'wardrobe:item_photo' line.item.pk %}" alt="" width="40" height="40" loading="lazy"><span><strong>{{ line.item.subcategory.name }}</strong> <span class="sl-wear-muted">{% if line.item.color %}{{ line.item.color.name|lower }}{% else %}колір не визначено{% endif %}</span></span></a></li>{% endfor %}
+      </ul>
+    </details>
+  </li>
+  {% endwith %}
+  {% endfor %}
+  </ol>
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'outfits/wear.css' %}?v=1">{% endblock %}

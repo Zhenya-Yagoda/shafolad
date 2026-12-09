@@ -1,0 +1,6 @@
+{% comment %}
+ШІ-візуалізація підтвердженого образу (pv - PlanView): лише за натисканням; вікно спершу перевіряє збережене
+зображення того самого складу (без запиту до Gemini), генерація - лише після згоди у вікні. Склад сервер бере з
+підтвердженого плану за його номером (лише власника).
+{% endcomment %}
+<button type="button" class="btn btn-sm btn-outline-secondary" data-genai-open data-plan-genai data-token="{{ pv.plan.pk }}">{% include "icons/sparkles.svg" %}ШІ-візуалізація</button>

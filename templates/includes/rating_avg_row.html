@@ -1,0 +1,4 @@
+{% load wardrobe_analytics %}<li><span class="sl-rstats-label">{{ row.label }}</span>
+  {% if row.n %}<span class="sl-rstats-track" aria-hidden="true"><span class="sl-rstats-fill" style="width: {{ row.pct }}%"></span></span>
+  <span class="sl-rstats-value"><strong>{{ row.avg|floatformat:2 }}</strong> <span class="sl-rstats-n">· {{ row.n }} {{ row.n|uk_plural:forms }}</span></span>
+  {% else %}<span class="sl-rstats-empty">немає відповідей</span>{% endif %}</li>

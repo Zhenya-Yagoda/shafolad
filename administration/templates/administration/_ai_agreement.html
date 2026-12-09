@@ -1,0 +1,50 @@
+{% load wardrobe_analytics %}{% comment %}
+Порівняння оцінок користувачів та ШІ: groups - administration.stats.ai_agreement (лише агрегати). Пари й формули
+спільні зі сторінками користувачів. Показники описують узгодженість оцінок, а не точність ШІ відносно еталона.
+Період впливає лише на рядок «нові пари»: для образів - за моментом знімка балів користувача, для капсул - за
+часом запиту до ШІ.
+{% endcomment %}
+<section class="sl-card sl-adm-card sl-adm-wide" aria-labelledby="adm-s-ai-agreement" data-adm-section="ai-agreement">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-ai-agreement">{% include "icons/sparkles.svg" %}Порівняння оцінок користувачів та ШІ</h2>
+    <p class="sl-adm-note mt-0">Показники характеризують узгодженість оцінок користувачів та ШІ. Оцінка ШІ є допоміжною і не є еталоном якості рекомендацій.</p>
+    <p class="sl-adm-note">Середня різниця – середня абсолютна різниця між балами в парах. Близькі оцінки – оцінки, що відрізняються не більше ніж на один бал.</p>
+    {% for g in groups %}
+    <h3 class="sl-adm-subtitle">{{ g.title }}</h3>
+    {% if not g.pairs %}
+      <p class="sl-adm-empty" data-adm-empty="ai-{{ g.key }}">Пар оцінок ще немає.</p>
+    {% else %}
+    <div class="sl-adm-stats">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ai-{{ g.key }}-users">{{ g.users }}</span><span class="sl-adm-label">{{ g.users|uk_plural:"користувач у порівнянні,користувачі в порівнянні,користувачів у порівнянні" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ai-{{ g.key }}-pairs">{{ g.pairs }}</span><span class="sl-adm-label">{{ g.pairs|uk_plural:"пара загальних оцінок,пари загальних оцінок,пар загальних оцінок" }}</span></div>
+    </div>
+    {% if g.new_pairs is not None %}<p class="sl-adm-period-line" data-adm="ai-{{ g.key }}-new">Нові пари загальних оцінок {{ s.period_phrase }}: <strong>{{ g.new_pairs }}</strong></p>{% endif %}
+    <table class="sl-adm-cmp" data-adm="ai-{{ g.key }}-table">
+      <thead><tr><th scope="col">Критерій</th><th scope="col">Пар</th><th scope="col">Середня користувачів</th><th scope="col">Середня ШІ</th><th scope="col">Середня різниця, балів</th><th scope="col">Близькі оцінки</th></tr></thead>
+      <tbody>
+        {% for r in g.rows %}
+        <tr><th scope="row">{{ r.label }}</th>
+          <td data-label="Пар">{{ r.n }}</td>
+          {% if r.n %}
+          <td data-label="Середня користувачів">{{ r.user_avg }}</td><td data-label="Середня ШІ">{{ r.ai_avg }}</td>
+          <td data-label="Середня різниця, балів">{{ r.mae }}</td>
+          <td data-label="Близькі оцінки"><span>{{ r.within1_pct }}% <small>({{ r.within1_n }} з {{ r.n }})</small></span></td>
+          {% else %}<td class="sl-adm-cmp-none" colspan="4">немає пар</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if g.not_assessable %}<p class="sl-adm-note" data-adm="ai-{{ g.key }}-na">ШІ не зміг оцінити через брак даних: {{ g.not_assessable }}.</p>{% endif %}
+    {% endif %}
+    {% endfor %}
+    <details class="sl-adm-hint">
+      <summary>Як рахуються показники</summary>
+      <ul>
+        <li>Порівнюються лише наявні пари оцінок за кожним критерієм; пропущена оцінка не вважається нулем.</li>
+        <li>Оцінку користувача взято на момент формування пари (запиту до ШІ), тож її пізніша зміна пару не змінює.</li>
+        <li>Повторні запити до ШІ не дублюють пари: для кожного оціненого результату враховується лише чинна оцінка ШІ.</li>
+        <li>Таблиці показують поточний стан; період впливає лише на рядок «Нові пари». Дата пари: для капсул – запит до ШІ; для образів – пізніша з дат створення пари й запиту до ШІ.</li>
+      </ul>
+    </details>
+  </div>
+</section>

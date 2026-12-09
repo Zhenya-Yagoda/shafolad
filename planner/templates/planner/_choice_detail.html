@@ -1,0 +1,15 @@
+{% comment %}
+Спільна панель перегляду одного варіанта групи (outfit - варіант, показаний спочатку: вибраний). Кнопка «Показати деталі»
+біля будь-якого варіанта підставляє сюди його назву, «Дошку образу» (data-board-open - дані саме цього варіанта)
+і пояснення «Чому цей образ». Перегляд не змінює вибору й нічого не зберігає.
+{% endcomment %}
+<div class="sl-choice-detail" data-choice-detail>
+  <p class="small mb-1"><span class="text-muted">Деталі варіанта:</span> <strong data-detail-title>{{ title }}</strong>
+    <span class="sl-detail-state" data-detail-state>{% if replace_mode %}вибрано для заміни{% else %}вибрано{% endif %}</span></p>
+  <p class="small text-muted mb-1">Показ деталей не змінює вибору. Вибір - кружечком біля назви варіанта.</p>
+  <div class="sl-group-actions">
+    {% if visualization_enabled %}<button type="button" class="btn btn-sm btn-outline-secondary" data-board-open="{{ outfit.board_id }}" data-detail-board>{% include "icons/sparkles.svg" %}Дошка образу</button>{% endif %}
+    <details class="small text-muted" data-detail-why{% if not outfit.notes %} hidden{% endif %}><summary>Чому цей образ</summary>
+      <div data-detail-notes>{% if outfit.notes %}<ul class="mb-0">{% for n in outfit.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}</div></details>
+  </div>
+</div>

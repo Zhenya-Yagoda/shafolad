@@ -1,0 +1,39 @@
+{% comment %}
+Блок «Оцінка ШІ (Google Gemini)» на сторінці збереженої капсули й під результатом конструктора до збереження
+(ai_eval - outfit_genai.capsule_eval.state). Для чернетки (ai_eval.draft) форма має data-cai-ajax і надсилається
+fetch-запитом (capsule_eval.js), бо сторінку результату не можна відкрити знову GET-запитом. Блок окремий від
+оцінки користувача; новий запит - лише кнопкою після власної оцінки й згоди. Промпт, JSON і технічні параметри
+не показуються. Після збереження власної оцінки блок оновлюється з сервера за data-fragment-url
+(capsule_eval_block або capsule_draft_eval_block) без перезавантаження сторінки. Якщо після оцінки змінився
+eval_key (фото чи характеристики речей), попередня оцінка показується з позначкою, а нова - лише окремою кнопкою.
+{% endcomment %}
+<section class="sl-card mb-3 sl-capsule-ai-eval" id="capsule-ai-eval" aria-labelledby="cai-title"
+         data-capsule-ai-eval data-fragment-url="{{ ai_eval.block_url }}"><div class="sl-card-body">
+  <h2 class="h5 mb-1" id="cai-title">Оцінка ШІ (Google Gemini)</h2>
+  <p class="small text-muted mb-2">{{ ai_eval.disclaimer }}</p>
+  {% with row=ai_eval.row %}
+  {% if ai_eval.view %}{% include "outfit_genai/_capsule_eval_result.html" with ev=ai_eval.view outdated=ai_eval.outdated %}{% endif %}
+  {% if ai_eval.empty %}
+    <p class="small mb-0" data-cai-empty>{{ ai_eval.empty_text }}</p>
+  {% elif not ai_eval.rated %}
+    <p class="small mb-0{% if ai_eval.view %} mt-3{% endif %}" data-cai-need-rating>Щоб попросити ШІ оцінити цю капсулу, спершу збережіть власну оцінку в блоці «Оцініть капсулу» вище. Так ваша оцінка лишається незалежною.{% if ai_eval.draft %} Зберігати капсулу для цього не потрібно.{% endif %}</p>
+  {% elif row and row.status == "pending" %}
+    <p class="small mb-0">Оцінка готується. Оновіть сторінку за хвилину.</p>
+  {% elif not row or row.status != "done" or ai_eval.outdated %}
+    {% if ai_eval.error %}<p class="sl-analyze-status is-error mt-0 mb-2">{{ ai_eval.error }}</p>{% endif %}
+    <form method="post" action="{{ ai_eval.evaluate_url }}" class="d-flex flex-column gap-2{% if ai_eval.view %} mt-3{% endif %}" data-cai-form{% if ai_eval.draft %} data-cai-ajax{% endif %}>{% csrf_token %}
+      {% if ai_eval.draft %}<input type="hidden" name="token" value="{{ ai_eval.token }}">{% endif %}
+      {% if row and row.status != "done" %}
+      <input type="hidden" name="retry" value="1">
+      <p class="small mb-0"><strong>Повторна спроба - це нове звернення до Google Gemini.</strong> Воно зарахується до денного ліміту: використано {{ ai_eval.used }} з {{ ai_eval.limit }}.</p>
+      {% elif ai_eval.outdated %}
+      <p class="small mb-0">Нова оцінка - це нове звернення до Google Gemini, яке зарахується до денного ліміту: використано {{ ai_eval.used }} з {{ ai_eval.limit }}.</p>
+      {% endif %}
+      <div class="form-check mb-0"><input class="form-check-input" type="checkbox" name="consent" value="1" id="cai-consent" required>
+        <label class="form-check-label small" for="cai-consent">Погоджуюся передати фото речей цієї капсули та їхні характеристики в Google Gemini для оцінки. Назва капсули, місто, дати й ваша оцінка не передаються.</label></div>
+      <div class="d-flex flex-wrap align-items-center gap-2"><button type="submit" class="btn btn-sm btn-outline-primary">{% include "icons/sparkles.svg" %}{% if row and row.status != "done" %}Спробувати ще раз{% elif ai_eval.outdated %}Оцінити заново за актуальними даними{% else %}Попросити ШІ оцінити капсулу{% endif %}</button>
+        {% if not row %}<span class="small text-muted">Ліміт: {{ ai_eval.limit }} оцінок капсул на день.</span>{% endif %}</div>
+    </form>
+  {% endif %}
+  {% endwith %}
+</div></section>

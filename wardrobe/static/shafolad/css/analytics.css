@@ -1,0 +1,89 @@
+/* Аналітика гардероба й перемикач «Мої речі / Аналітика». Кольори - змінні ШафоЛаду (shafolad.css). */
+.sl-wardrobe-tabs { display: flex; gap: .25rem; padding: .25rem; margin: 0 0 1rem; background: var(--sl-latte);
+  border-radius: var(--sl-radius-pill); width: fit-content; max-width: 100%; }
+.sl-wardrobe-tabs a { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border-radius: var(--sl-radius-pill);
+  color: var(--sl-text); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.sl-wardrobe-tabs a .sl-icon { width: 1.05rem; height: 1.05rem; color: var(--sl-mocha); }
+.sl-wardrobe-tabs a:hover { background: rgba(255, 255, 255, .55); }
+.sl-wardrobe-tabs a[aria-current="page"] { background: var(--sl-surface); box-shadow: var(--sl-shadow); }
+.sl-wardrobe-tabs a:focus-visible { outline: 3px solid var(--sl-focus); outline-offset: 1px; }
+
+.sl-analytics { display: grid; gap: 1rem; }
+.sl-an-section h3.sl-an-subtitle { font-size: 1rem; font-weight: 700; margin: 1.1rem 0 .5rem; }
+.sl-an-group { font-size: .9rem; font-weight: 700; color: var(--sl-text-muted); margin: .75rem 0 .35rem; }
+.sl-an-note { color: var(--sl-text-muted); font-size: .88rem; margin: .4rem 0 0; }
+.sl-an-empty { background: var(--sl-cream); border: 1px dashed var(--sl-border); border-radius: var(--sl-radius-btn);
+  padding: .75rem .9rem; margin: 0 0 .75rem; }
+.sl-an-share { margin: .75rem 0 0; }
+
+.sl-an-stats { display: flex; flex-wrap: wrap; gap: .75rem; }
+.sl-an-stat { display: flex; flex-direction: column; min-width: 9rem; padding: .6rem .9rem; background: var(--sl-cream);
+  border-radius: var(--sl-radius-btn); }
+.sl-an-num { font-size: 1.6rem; font-weight: 800; line-height: 1.1; color: var(--sl-text); }
+.sl-an-label { font-size: .85rem; color: var(--sl-text-muted); }
+
+.sl-an-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.sl-an-bars li { display: grid; grid-template-columns: minmax(6rem, 11rem) 1fr 2.5rem; align-items: center; gap: .6rem; }
+.sl-an-bar-label { overflow-wrap: anywhere; }
+.sl-an-bar-label small { display: block; color: var(--sl-text-muted); font-size: .78rem; line-height: 1.25; }
+.sl-an-bar { display: block; height: .7rem; background: var(--sl-latte); border-radius: var(--sl-radius-pill); overflow: hidden; }
+.sl-an-bar > span { display: block; height: 100%; min-width: 4px; background: var(--sl-cappuccino); border-radius: inherit; }
+.sl-an-bar-count { text-align: right; font-weight: 700; }
+.sl-an-more { margin-top: .6rem; }
+.sl-an-more > summary { cursor: pointer; color: var(--sl-mocha); font-weight: 700; }
+
+.sl-an-colors { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.sl-an-colors li { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.sl-an-seasons { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.sl-an-seasons li { display: flex; flex-direction: column; padding: .5rem .7rem; background: var(--sl-cream); border-radius: var(--sl-radius-btn); }
+
+.sl-an-periods { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; }
+.sl-an-periods a { padding: .3rem .85rem; border: 1px solid var(--sl-border); border-radius: var(--sl-radius-pill);
+  color: var(--sl-text); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.sl-an-periods a[aria-current="true"] { background: var(--sl-mocha); border-color: var(--sl-mocha); color: #fff; }
+
+/* Перехід за якорем #an-usage після зміни періоду: заголовок не ховається під липкою шапкою. */
+.sl-an-anchor { scroll-margin-top: 5rem; }
+.sl-an-muted { color: var(--sl-text-muted); font-weight: 400; }
+
+/* Топ-5: компактні рядки з невеликим фото речі (наявне зображення гардероба). */
+.sl-an-top { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.sl-an-top-row { display: flex; align-items: center; gap: .6rem; padding: .35rem .5rem; border-radius: var(--sl-radius-btn);
+  background: var(--sl-cream); color: var(--sl-text); text-decoration: none; min-width: 0; }
+.sl-an-top-row:hover, .sl-an-top-row:focus-visible { outline: 1px solid var(--sl-cappuccino); color: var(--sl-text); }
+.sl-an-top-rank { flex: none; width: 1.2rem; text-align: center; font-weight: 800; color: var(--sl-text-muted); }
+.sl-an-thumb { flex: none; width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; }
+.sl-an-top-body { display: flex; flex-direction: column; min-width: 0; }
+.sl-an-top-name { font-weight: 700; overflow-wrap: anywhere; }
+.sl-an-top-facts { display: flex; flex-wrap: wrap; gap: 0 .9rem; font-size: .85rem; color: var(--sl-text-muted); }
+
+/* Формула вартості одного використання. */
+.sl-an-formula { display: flex; flex-wrap: wrap; align-items: stretch; gap: .4rem; }
+.sl-an-term { display: flex; flex-direction: column; justify-content: center; flex: 1 1 9rem; min-width: 0;
+  padding: .5rem .75rem; background: var(--sl-cream); border-radius: var(--sl-radius-btn); }
+.sl-an-term.is-result { background: var(--sl-latte); }
+.sl-an-term-label { font-size: .82rem; color: var(--sl-text-muted); line-height: 1.25; }
+.sl-an-term strong { font-size: 1.2rem; }
+.sl-an-op { align-self: center; font-size: 1.3rem; font-weight: 800; color: var(--sl-mocha); }
+.sl-an-tag { font-size: .75rem; padding: 0 .45rem; border-radius: var(--sl-radius-pill); background: var(--sl-latte); }
+
+.sl-an-activity { list-style: none; padding: 0; margin: 0 0 .5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.sl-an-activity li, .sl-an-activity li > a { display: flex; flex-direction: column; }
+.sl-an-activity li { padding: .55rem .75rem; background: var(--sl-surface); border-radius: var(--sl-radius-btn); }
+.sl-an-activity a { color: inherit; text-decoration: none; }
+.sl-an-activity a:hover .sl-an-label { text-decoration: underline; }
+
+@media (max-width: 767.98px) {
+  .sl-an-activity { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-an-seasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .sl-an-formula { flex-direction: column; }
+  .sl-an-term { flex-basis: auto; }
+  .sl-an-op { align-self: flex-start; padding-left: .75rem; line-height: 1; }
+  .sl-an-bars li { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .sl-an-bars li .sl-an-bar { grid-column: 1 / -1; grid-row: 2; }
+  .sl-an-stat { min-width: 0; flex: 1 1 8rem; }
+  .sl-wardrobe-tabs { width: 100%; }
+  .sl-wardrobe-tabs a { flex: 1 1 50%; justify-content: center; padding: .45rem .5rem; }
+}

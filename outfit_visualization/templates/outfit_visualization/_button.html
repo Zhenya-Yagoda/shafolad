@@ -1,0 +1,4 @@
+{% load static visualization_tags %}{% outfit_board_data outfit result.venue_key outfit.rank %}
+<button type="button" class="btn btn-sm btn-outline-secondary" data-board-open="{{ outfit.rank }}">{% include "icons/sparkles.svg" %}Візуалізувати образ</button>
+<link rel="stylesheet" href="{% static 'outfit_visualization/board.css' %}?v=8">
+<script src="{% static 'outfit_visualization/board.js' %}?v=8" defer></script>

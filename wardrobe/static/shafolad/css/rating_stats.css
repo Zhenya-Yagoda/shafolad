@@ -1,0 +1,45 @@
+/* Особиста статистика оцінок: «Оцінки образів» і «Оцінені капсули» (templates/includes/rating_*.html).
+   Лише змінні чинної палітри (shafolad.css). Смуги - доповнення до чисел: значення завжди підписано. */
+.sl-rstats-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0 0 1rem; }
+.sl-rstats-tiles > div { background: var(--sl-latte); border-radius: var(--sl-radius-btn); padding: .55rem .75rem; min-width: 0; }
+.sl-rstats-tiles dt { font-size: .8rem; font-weight: 400; color: var(--sl-text-muted); margin: 0; }
+.sl-rstats-tiles dd { margin: .1rem 0 0; color: var(--sl-text); }
+.sl-rstats-tiles strong { font-size: 1.35rem; font-weight: 700; color: var(--sl-mocha); }
+.sl-rstats-tiles dd span { font-size: .85rem; color: var(--sl-text-muted); }
+
+.sl-rstats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+.sl-rstats-title { font-size: .95rem; font-weight: 600; margin: 0 0 .4rem; }
+
+.sl-rstats-bars { list-style: none; margin: 0; padding: 0; }
+.sl-rstats-bars li { display: grid; grid-template-columns: minmax(6.5rem, 10rem) minmax(3rem, 1fr) auto; align-items: center;
+  gap: .6rem; padding: .2rem 0; font-size: .9rem; }
+.sl-rstats-label { min-width: 0; overflow-wrap: anywhere; }
+.sl-rstats-stars { color: var(--sl-accent); letter-spacing: .05em; white-space: nowrap; }
+.sl-rstats-track { position: relative; height: .55rem; border-radius: var(--sl-radius-pill); background: var(--sl-latte); overflow: hidden; }
+.sl-rstats-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--sl-mocha); }
+.sl-rstats-fill.is-ai, .sl-rstats-key.is-ai { background: var(--sl-powder-rose); }
+.sl-rstats-fill.is-user, .sl-rstats-key.is-user { background: var(--sl-mocha); }
+.sl-rstats-value { white-space: nowrap; text-align: right; min-width: 2rem; }
+.sl-rstats-n { color: var(--sl-text-muted); font-size: .85em; font-weight: 400; }
+.sl-rstats-empty { grid-column: 2 / -1; color: var(--sl-text-muted); font-size: .85em; }
+
+.sl-rstats-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; color: var(--sl-text-muted); }
+.sl-rstats-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.sl-rstats-key { display: inline-block; width: .9rem; height: .55rem; border-radius: var(--sl-radius-pill); }
+.sl-rstats-ai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.5rem; }
+.sl-rstats-ai-head { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; font-weight: 600; margin: 0 0 .15rem; }
+.sl-rstats-pair li { grid-template-columns: 2rem minmax(3rem, 1fr) auto; padding: .1rem 0; }
+
+@media (min-width: 768px) {
+  .sl-rstats-groups { max-width: calc(50% - .75rem); }      /* у ширину колонки розподілу вище */
+}
+@media (max-width: 767.98px) {
+  .sl-rstats-grid, .sl-rstats-ai { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .sl-rstats-tiles { gap: .35rem; }
+  .sl-rstats-tiles > div { padding: .45rem .5rem; }
+  .sl-rstats-tiles strong { font-size: 1.15rem; }
+  .sl-rstats-bars li { grid-template-columns: minmax(5.5rem, 7.5rem) minmax(2.5rem, 1fr) auto; gap: .45rem; font-size: .85rem; }
+  .sl-rstats-pair li { grid-template-columns: 2rem minmax(2.5rem, 1fr) auto; }
+}

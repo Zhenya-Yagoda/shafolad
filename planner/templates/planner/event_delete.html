@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Видалити подію{% endblock %}
+{% block content %}
+<section class="sl-card" aria-labelledby="delete-title"><div class="sl-card-body">
+  <h1 class="h5" id="delete-title">Видалити подію?</h1>
+  <p>«{{ event.title }}», {{ event.day|date:"d.m.Y" }}, {{ event.time_label }}. Речі й інші події не зміняться.</p>
+  {% if planned %}<p class="text-danger">Подія входить до підтвердженого образу{% if planned|length > 1 %} ({{ planned|length }}){% endif %}. Образ залишиться з позначкою «потребує перевірки»; скасувати його можна на сторінці дня.</p>{% endif %}
+  <form method="post" class="d-flex gap-2">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-danger">{% include "icons/trash.svg" %}Видалити</button>
+    <a class="btn btn-outline-secondary" href="{% if next %}{{ next }}{% else %}{% url 'planner:calendar_period' %}{% endif %}">Скасувати</a>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,165 @@
+/* Календар: період, події дня, план дня. */
+.sl-planner-period { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.sl-planner-period .form-control, .sl-planner-period .form-select { width: auto; }
+.sl-planner-days { display: grid; gap: .75rem; }
+.sl-planner-day.is-today { border: 2px solid var(--sl-mocha); }
+.sl-planner-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.sl-planner-pick { display: inline-flex; align-items: center; }
+.sl-planner-events { display: grid; gap: .5rem; }
+.sl-planner-event { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-top: .5rem;
+  border-top: 1px solid var(--sl-border); }
+.sl-planner-event.is-off { opacity: .6; }
+.sl-planner-event-main { display: flex; flex-direction: column; min-width: 0; }
+.sl-planner-event-main .sl-status { margin-right: .35rem; }
+.sl-planner-event-actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: flex-start; }
+.sl-planner-run { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem;
+  padding: .75rem 0; background: var(--sl-cream); }
+.sl-planner-suggest { position: absolute; z-index: 5; left: .75rem; right: .75rem; background: var(--sl-surface);
+  border: 1px solid var(--sl-border); border-radius: var(--sl-radius-btn); max-height: 14rem; overflow-y: auto; }
+.sl-planner-group-events li + li { margin-top: .35rem; }
+.sl-planner-alts { display: grid; gap: .75rem; margin-top: .5rem; }
+@media (max-width: 575.98px) { .sl-planner-event-actions { width: 100%; } }
+/* Компактні картки сторінки дня й огляд кількох днів мініатюрами. */
+.sl-planner-outfit .sl-outfit-items { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.sl-planner-outfit .sl-item-photo { max-height: 140px; }
+.sl-planner-hint { margin: -.25rem 0 .75rem; }
+.sl-planner-summary { background: var(--sl-surface); border: 1px solid var(--sl-border); border-radius: var(--sl-radius-card);
+  padding: .75rem 1rem; }
+.sl-planner-summary-group + .sl-planner-summary-group { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--sl-border); }
+.sl-planner-thumbs { display: flex; flex-wrap: wrap; gap: .4rem .6rem; }
+.sl-planner-thumbs li { display: flex; align-items: center; gap: .4rem; max-width: 100%; min-width: 0; font-size: .8rem; line-height: 1.2;
+  background: var(--sl-latte); border-radius: var(--sl-radius-btn); padding: .25rem .5rem .25rem .25rem; }
+.sl-planner-thumbs img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 6px; flex: none; }
+.sl-planner-thumbs span { overflow-wrap: anywhere; }
+/* Підтверджені образи. */
+.sl-plan-state { margin-right: .35rem; }
+.sl-plan-state.is-ok { background: var(--sl-latte); }
+.sl-plan-state.is-review { background: #f6dcd6; color: #8a2d1c; }
+.sl-plan-state.is-unchecked { background: #efe7d8; }
+.sl-plan-card.is-review { border: 2px solid #c9806f; }
+.sl-plan-reasons, .sl-plan-info { padding-left: 1.1rem; }
+.sl-planner-plan-mini { margin-top: .5rem; padding-top: .5rem; border-top: 1px dashed var(--sl-border); }
+.sl-planner-thumbs li.is-missing { opacity: .7; font-style: italic; }
+.sl-outfit-item.is-missing { display: flex; align-items: center; min-height: 80px; padding: .5rem; border: 1px dashed var(--sl-border);
+  border-radius: var(--sl-radius-btn); }
+/* Вибір і групове збереження на сторінці плану. Три стани групи: не вибрано, вибрано для
+   збереження, підтверджено. */
+.sl-group-state { border-radius: var(--sl-radius-btn); padding: .5rem; }
+.sl-group-state.is-unselected { border: 1px dashed var(--sl-border); }
+.sl-group-state.is-selected { border: 2px solid var(--sl-mocha); background: var(--sl-latte); }
+.sl-group-state.is-confirmed { border: 1px solid var(--sl-border); background: var(--sl-surface); }
+.sl-choice-pick { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .35rem; cursor: pointer; }
+.sl-choice-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; padding: .1rem .5rem;
+  border-radius: 999px; background: #efe7d8; }
+.sl-choice-badge.is-selected { background: var(--sl-mocha); color: #fff; }
+.sl-choice-badge.is-confirmed { background: #dfe9d8; color: #2f5a2a; }
+.sl-choice-badge svg { width: 1rem; height: 1rem; }
+.sl-choice-panel summary { cursor: pointer; }
+.sl-choice-list { display: grid; gap: .5rem; margin: .5rem 0 0; }
+.sl-choice-option { border-top: 1px solid var(--sl-border); padding-top: .5rem; min-width: 0; }
+.sl-choice-label { display: flex; align-items: center; gap: .4rem; font-size: .85rem; cursor: pointer; margin-bottom: .25rem; }
+.sl-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.sl-replace-panel { margin-top: .5rem; padding: .5rem; border: 2px solid #c9806f; border-radius: var(--sl-radius-btn); }
+.sl-batch-bar { z-index: 4; border-top: 1px solid var(--sl-border); }
+.sl-confirm-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+@media (max-width: 575.98px) { .sl-batch-bar { bottom: 64px; } }
+@media (max-width: 575.98px) { .sl-batch-bar { gap: .35rem; padding: .4rem 0; } .sl-batch-bar .btn { padding: .3rem .7rem; } }
+/* Розмежування дій «підібрати дні» (календар) і «зберегти образ» (план). */
+.sl-planner-pick { gap: .3rem; }
+.sl-batch-bar { background: var(--sl-latte); padding-left: .75rem; padding-right: .75rem; border-radius: var(--sl-radius-btn); }
+/* Керування подією: перемикачі стану (враховувати, окремий образ) окремо від дій «Змінити» і «Видалити». */
+.sl-planner-event-actions { flex-direction: column; align-items: flex-end; gap: .4rem; }
+.sl-event-switches { display: flex; flex-wrap: wrap; gap: .25rem .75rem; justify-content: flex-end; }
+.sl-switch { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .1rem; border: 0; background: none;
+  color: inherit; font-size: .85rem; cursor: pointer; border-radius: var(--sl-radius-btn); }
+.sl-switch:focus-visible { outline: 2px solid var(--sl-mocha); outline-offset: 2px; }
+.sl-switch[disabled] { opacity: .5; cursor: not-allowed; }
+.sl-switch-track { position: relative; flex: 0 0 auto; width: 2.1rem; height: 1.2rem; border-radius: 999px;
+  background: #d9cfc1; transition: background .15s; }
+.sl-switch-knob { position: absolute; top: .15rem; left: .15rem; width: .9rem; height: .9rem; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.sl-switch[aria-checked="true"] .sl-switch-track { background: var(--sl-mocha); }
+.sl-switch[aria-checked="true"] .sl-switch-knob { left: 1.05rem; }
+.sl-event-manage { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; justify-content: flex-end; }
+.sl-event-delete { color: #8a5a4e; font-size: .8rem; padding-left: .35rem; padding-right: .35rem; }
+.sl-event-delete:hover { color: #8a2d1c; }
+.sl-event-delete svg, .sl-event-manage .btn svg { width: .95rem; height: .95rem; }
+@media (max-width: 575.98px) {
+  .sl-planner-event-actions { align-items: stretch; }
+  .sl-event-switches, .sl-event-manage { justify-content: flex-start; }
+}
+/* Невраховану подію приглушено лише текстом: перемикач, яким її знову вмикають, лишається чітким. */
+.sl-planner-event.is-off { opacity: 1; }
+.sl-planner-event.is-off .sl-planner-event-main { opacity: .6; }
+/* Навігація. Після групового збереження положення сторінки зберігає скрипт (keepPosition), тому вбудоване
+   прив'язування прокрутки браузера для форми плану вимкнено - без подвійної поправки. */
+[data-planner-batch] { overflow-anchor: none; }
+.sl-batch-links { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.sl-batch-links .btn { padding-left: .35rem; padding-right: .35rem; }
+.sl-batch-result { scroll-margin-top: 5rem; scroll-margin-bottom: 6rem; }
+/* Календар: підпис підтвердженого образу - посилання на його картку в «Плані дня». */
+.sl-plan-mini-link { color: inherit; text-decoration: none; }
+.sl-plan-mini-link:hover strong, .sl-plan-mini-link:focus-visible strong { text-decoration: underline; }
+.sl-plan-mini-thumbs { display: block; color: inherit; text-decoration: none; }
+/* «План дня»: картка, до якої веде посилання з календаря (#plan-<номер>), не ховається під закріпленою шапкою
+   й коротко виділяється. */
+.sl-plan-card { scroll-margin-top: 5rem; }
+.sl-plan-card:target { outline: 3px solid var(--sl-mocha); outline-offset: 2px; }
+/* Компактні варіанти. Рядок варіанта - вибір (кружечок), «Показати деталі» і склад мініатюрами 40 px з назвою й
+   кольором; дошка й пояснення - в одній панелі групи. Мініатюри переносяться на новий рядок (без горизонтальної
+   прокрутки). */
+.sl-choice-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; }
+.sl-choice-head .sl-choice-label { margin-bottom: 0; }
+.sl-choice-view { padding: .1rem .5rem; font-size: .8rem; }
+.sl-choice-view[aria-pressed="true"] { background: var(--sl-latte); }
+.sl-choice-thumbs { margin-top: .3rem; gap: .3rem .4rem; }
+.sl-choice-thumbs img { width: 40px; height: 40px; }
+.sl-choice-thumbs li { font-size: .75rem; padding: .15rem .4rem .15rem .15rem; }
+.sl-choice-option.is-previewed { box-shadow: inset 3px 0 0 var(--sl-mocha); padding-left: .5rem; }
+.sl-choice-detail { margin-top: .5rem; padding: .5rem; border: 1px dashed var(--sl-border); border-radius: var(--sl-radius-btn);
+  background: var(--sl-surface); }
+/* Побажання до образу: помітний заголовок-кнопка замість дрібного тексту. */
+.sl-planner-pref > summary.sl-pref-toggle { display: inline-flex; align-items: center; gap: .35rem; list-style: none; }
+.sl-planner-pref > summary.sl-pref-toggle::-webkit-details-marker { display: none; }
+.sl-pref-toggle svg { width: 1rem; height: 1rem; }
+.sl-pref-hint { font-weight: 400; opacity: .8; }
+.sl-planner-pref[open] > summary.sl-pref-toggle { background: var(--sl-latte); }
+@media (max-width: 575.98px) { .sl-pref-hint { display: none; } }
+/* Скасування підтвердження на місці. */
+.sl-cancel-box { margin-top: .5rem; padding: .5rem; border: 2px solid #c9806f; border-radius: var(--sl-radius-btn); }
+.sl-group-state.is-cancelled { border: 1px dashed var(--sl-border); }
+/* Підсвічування варіантів (перекриває попередні правила тих самих селекторів): мініатюри в переліку нейтральні;
+   виділено лише один рядок «вибрано» (світле тло й смуга ліворуч) і один рядок «деталі в панелі» (пунктирна рамка);
+   вибрана для збереження група - лише рамкою, без суцільного тла. */
+.sl-group-state.is-selected { background: var(--sl-surface); border: 2px solid var(--sl-cappuccino); }
+.sl-choice-badge.is-selected { background: #efe3d6; color: var(--sl-text); }
+.sl-choice-thumbs li { background: transparent; border: 1px solid var(--sl-border); }
+.sl-choice-option { position: relative; padding: .5rem .5rem .5rem .6rem; border: 1px solid transparent;
+  border-top-color: var(--sl-border); border-radius: 0; }
+.sl-choice-option.is-chosen { background: #fbf6f0; box-shadow: inset 3px 0 0 var(--sl-mocha); border-radius: var(--sl-radius-btn);
+  border-color: var(--sl-border); }
+.sl-choice-option.is-previewed { box-shadow: none; padding-left: .6rem; outline: 2px dashed var(--sl-cappuccino); outline-offset: -2px;
+  border-radius: var(--sl-radius-btn); }
+.sl-choice-option.is-chosen.is-previewed { box-shadow: inset 3px 0 0 var(--sl-mocha); }
+.sl-choice-view[aria-pressed="true"] { background: transparent; border-style: dashed; }
+.sl-opt-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .35rem; }
+.sl-opt-tag { display: inline-flex; align-items: center; gap: .2rem; font-size: .72rem; line-height: 1.3; padding: .05rem .45rem;
+  border-radius: 999px; white-space: nowrap; }
+.sl-opt-tag[hidden] { display: none; }
+.sl-opt-tag svg { width: .8rem; height: .8rem; }
+.sl-opt-tag.is-recommended { background: var(--sl-latte); color: var(--sl-text); }
+.sl-opt-tag.is-same { background: var(--sl-success-bg); color: var(--sl-success-text); }
+.sl-opt-tag.is-chosen { background: var(--sl-mocha); color: #fff; }
+.sl-opt-tag.is-viewing { border: 1px dashed var(--sl-cappuccino); color: var(--sl-text-muted); }
+.sl-detail-state { display: inline-block; font-size: .75rem; padding: 0 .45rem; border-radius: 999px;
+  border: 1px dashed var(--sl-cappuccino); color: var(--sl-text-muted); }
+.sl-detail-state.is-chosen { border: 0; background: var(--sl-mocha); color: #fff; }
+@media (max-width: 575.98px) { .sl-opt-tag { white-space: normal; } .sl-choice-head { align-items: flex-start; } }
+/* Вікно ШІ-візуалізації в календарі (ті самі правила, що й у «Образах», outfits/strategies.css). */
+.sl-rating-dialog { border: 0; border-radius: var(--sl-radius-card); padding: 0; width: min(28rem, calc(100vw - 2rem));
+  background: var(--sl-surface); color: var(--sl-text); max-height: calc(100vh - 2rem); overflow-y: auto; }
+.sl-rating-dialog::backdrop { background: rgba(60, 40, 30, .35); }
+.sl-genai-dialog { width: min(34rem, calc(100vw - 2rem)); }
+.sl-genai-image { display: block; width: 100%; height: auto; border-radius: var(--sl-radius-card); background: var(--sl-latte); }
+/* Заміна підтвердженого образу на сторінці дня - панель під карткою. */
+.sl-plan-card [data-replace-box]:not(:empty) { margin-top: .5rem; }

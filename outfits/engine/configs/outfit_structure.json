@@ -1,0 +1,82 @@
+{
+  "max_items": 8,
+  "structures": {
+    "A": [
+      "top",
+      "bottom",
+      "shoes"
+    ],
+    "B": [
+      "full_body",
+      "shoes"
+    ]
+  },
+  "base_slots": [
+    "top",
+    "full_body"
+  ],
+  "accessories": {
+    "max_total": 3
+  },
+  "layer_transitions": {
+    "top_to_mid": [
+      [
+        "base",
+        "knit"
+      ],
+      [
+        "base",
+        "structured"
+      ],
+      [
+        "knit",
+        "structured"
+      ],
+      [
+        "dress",
+        "knit"
+      ],
+      [
+        "dress",
+        "structured"
+      ]
+    ],
+    "inner_to_outer": [
+      [
+        "base",
+        "heavy"
+      ],
+      [
+        "knit",
+        "heavy"
+      ],
+      [
+        "structured",
+        "heavy"
+      ],
+      [
+        "dress",
+        "heavy"
+      ],
+      [
+        "base",
+        "structured"
+      ],
+      [
+        "knit",
+        "structured"
+      ],
+      [
+        "dress",
+        "structured"
+      ]
+    ]
+  },
+  "generation": {
+    "max_candidates": 5000,
+    "seed": 42,
+    "top_n": 10,
+    "batch_size": 256,
+    "scan_limit": 300000
+  }
+}

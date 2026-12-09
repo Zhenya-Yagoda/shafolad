@@ -1,0 +1,14 @@
+{# Шкала 1-5 зірок як група радіокнопок (доступна з клавіатури). Необов'язкова шкала має варіант «не оцінювати». #}
+<fieldset class="sl-stars mb-2" data-stars="{{ name }}">
+  <legend class="form-label mb-1">{{ label }}{% if required %} <span class="text-muted small">(обов'язково)</span>{% endif %}</legend>
+  <div class="sl-stars-row">
+    {% for n in "12345" %}
+    <input class="visually-hidden" type="radio" name="{{ name }}" id="rate-{{ name }}-{{ n }}" value="{{ n }}">
+    <label class="sl-star" for="rate-{{ name }}-{{ n }}" title="{{ n }} з 5"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} з 5</span></label>
+    {% endfor %}
+    {% if not required %}
+    <input class="visually-hidden" type="radio" name="{{ name }}" id="rate-{{ name }}-0" value="" checked>
+    <label class="sl-star-clear small" for="rate-{{ name }}-0">не оцінювати</label>
+    {% endif %}
+  </div>
+</fieldset>

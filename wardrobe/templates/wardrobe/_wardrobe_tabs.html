@@ -1,0 +1,8 @@
+{% comment %}
+Перемикач розділу «Гардероб»: «Мої речі» - перелік предметів, «Аналітика» - склад і використання гардероба.
+wardrobe_tab - "items" або "analytics".
+{% endcomment %}
+<nav class="sl-wardrobe-tabs" aria-label="Розділ гардероба">
+  <a href="{% url 'wardrobe:item_list' %}"{% if wardrobe_tab != "analytics" %} aria-current="page"{% endif %}>{% include "icons/hanger.svg" %}Мої речі</a>
+  <a href="{% url 'wardrobe:analytics' %}"{% if wardrobe_tab == "analytics" %} aria-current="page"{% endif %}>{% include "icons/layout-grid.svg" %}Аналітика</a>
+</nav>

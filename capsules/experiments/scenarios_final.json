@@ -1,0 +1,327 @@
+{
+  "comment": "Остаточна конфігурація перевірки капсул v3 (зафіксовано 03.12.2026 до запуску): лише варіанти, доступні в остаточному інтерфейсі (подорож: місто, ділова поїздка; сезонна: повсякденна, робота / навчання; особливі події: ресторан/театр, вечірка). Порівняно з scenarios_v3.json: S2 (море) -> S2C (місто, ті самі умови: обидва варіанти мають ту саму ситуацію «прогулянка»); S4 і S4L (змішана: прогулянка + робота) -> S4W і S4WL (робота / навчання, решта параметрів без змін); у блоці exact_hard характер «змішана» -> «робота / навчання». S3 не входить: прогулянку в ньому додає лише код експерименту (extra_occasions), у формі такої постановки немає. Решта сценаріїв і блоки exact, exact_limited скопійовано без змін; seed, кількість задач, розміри підмножин і критерії порівняння не змінено. scenarios_v3.json залишено без змін для відтворення запуску 03.12.2026.",
+  "config_id": "final_ui_2026-12-03",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Місто, осінь: 5 образів, 1 для ресторану/театру",
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 5,
+        "dressy": true,
+        "dressy_event": "dining",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 8,
+            "t_max": 14
+          },
+          {
+            "t_min": 14,
+            "t_max": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "S1L",
+      "title": "S1 з лімітом 10 речей",
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 5,
+        "dressy": true,
+        "dressy_event": "dining",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 8,
+            "t_max": 14
+          },
+          {
+            "t_min": 14,
+            "t_max": 20
+          }
+        ],
+        "max_items": 10
+      },
+      "previous_objective": true
+    },
+    {
+      "id": "S2C",
+      "title": "Місто, літо: 5 образів, спека, обов'язкова сумка",
+      "replaces": "S2",
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 5,
+        "weather_mode": "manual",
+        "season": "summer",
+        "manual_conditions": [
+          {
+            "t_min": 24,
+            "t_max": 30
+          }
+        ],
+        "accessories": [
+          "bag"
+        ]
+      }
+    },
+    {
+      "id": "S3W",
+      "title": "Ділова поїздка: 5 робочих образів (лише робота)",
+      "form": {
+        "kind": "travel",
+        "travel_variant": "business",
+        "outfits": 5,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 10,
+            "t_max": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "S4W",
+      "title": "Сезонна робота / навчання, зима: 6 образів, 1 для вечірки, обов'язкова сумка",
+      "replaces": "S4",
+      "form": {
+        "kind": "seasonal",
+        "character": "work",
+        "outfits": 6,
+        "dressy": true,
+        "dressy_event": "party",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "winter",
+        "manual_conditions": [
+          {
+            "t_min": -5,
+            "t_max": 2
+          },
+          {
+            "t_min": 2,
+            "t_max": 8
+          }
+        ],
+        "accessories": [
+          "bag"
+        ]
+      }
+    },
+    {
+      "id": "S4WL",
+      "title": "S4W з лімітом 10 речей",
+      "replaces": "S4L",
+      "form": {
+        "kind": "seasonal",
+        "character": "work",
+        "outfits": 6,
+        "dressy": true,
+        "dressy_event": "party",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "winter",
+        "manual_conditions": [
+          {
+            "t_min": -5,
+            "t_max": 2
+          },
+          {
+            "t_min": 2,
+            "t_max": 8
+          }
+        ],
+        "accessories": [
+          "bag"
+        ],
+        "max_items": 10
+      },
+      "previous_objective": true
+    },
+    {
+      "id": "S5",
+      "title": "Сезонна повсякденна, весна: 8 образів, лише сезон",
+      "form": {
+        "kind": "seasonal",
+        "character": "casual",
+        "outfits": 8,
+        "weather_mode": "season",
+        "season": "spring"
+      }
+    },
+    {
+      "id": "S6",
+      "title": "Конфлікт вимог: місто, 8 образів, 12…13 і 5…8 °C, вечірка, ліміт 7",
+      "previous_objective": true,
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 8,
+        "dressy": true,
+        "dressy_event": "party",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 12,
+            "t_max": 13
+          },
+          {
+            "t_min": 5,
+            "t_max": 8
+          }
+        ],
+        "max_items": 7
+      }
+    },
+    {
+      "id": "S7",
+      "title": "Конфлікт вимог: те саме з сумкою, ліміт 5",
+      "previous_objective": true,
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 8,
+        "dressy": true,
+        "dressy_event": "party",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 12,
+            "t_max": 13
+          },
+          {
+            "t_min": 5,
+            "t_max": 8
+          }
+        ],
+        "max_items": 5,
+        "accessories": [
+          "bag"
+        ]
+      }
+    },
+    {
+      "id": "S8",
+      "title": "Конфлікт вимог: те саме без сумки, ліміт 6",
+      "previous_objective": true,
+      "form": {
+        "kind": "travel",
+        "travel_variant": "city",
+        "outfits": 8,
+        "dressy": true,
+        "dressy_event": "party",
+        "dressy_outfits": 1,
+        "weather_mode": "manual",
+        "season": "autumn",
+        "manual_conditions": [
+          {
+            "t_min": 12,
+            "t_max": 13
+          },
+          {
+            "t_min": 5,
+            "t_max": 8
+          }
+        ],
+        "max_items": 6
+      }
+    }
+  ],
+  "exact": {
+    "runs": 20,
+    "n_items": 12,
+    "max_subsets": 300000,
+    "form": {
+      "kind": "travel",
+      "travel_variant": "city",
+      "outfits": 3,
+      "weather_mode": "manual",
+      "season": "autumn",
+      "manual_conditions": [
+        {
+          "t_min": 8,
+          "t_max": 14
+        },
+        {
+          "t_min": 14,
+          "t_max": 20
+        }
+      ]
+    }
+  },
+  "exact_hard": {
+    "runs": 10,
+    "n_items": 14,
+    "min_distractors": 2,
+    "anchors": [
+      "v3",
+      "baseline"
+    ],
+    "max_subsets": 300000,
+    "form": {
+      "kind": "seasonal",
+      "character": "work",
+      "outfits": 4,
+      "dressy": true,
+      "dressy_event": "dining",
+      "dressy_outfits": 1,
+      "weather_mode": "manual",
+      "season": "autumn",
+      "manual_conditions": [
+        {
+          "t_min": 0,
+          "t_max": 6
+        },
+        {
+          "t_min": 16,
+          "t_max": 22
+        }
+      ]
+    }
+  },
+  "exact_limited": {
+    "runs": 10,
+    "n_items": 12,
+    "min_distractors": 2,
+    "anchors": [
+      "v3",
+      "baseline"
+    ],
+    "max_items": 5,
+    "max_subsets": 300000,
+    "form": {
+      "kind": "travel",
+      "travel_variant": "city",
+      "outfits": 4,
+      "dressy": true,
+      "dressy_event": "party",
+      "dressy_outfits": 1,
+      "weather_mode": "manual",
+      "season": "autumn",
+      "manual_conditions": [
+        {
+          "t_min": 12,
+          "t_max": 13
+        },
+        {
+          "t_min": 5,
+          "t_max": 8
+        }
+      ]
+    }
+  }
+}

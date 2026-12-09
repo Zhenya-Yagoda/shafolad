@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Виправити запис{% else %}Позначити як ношений{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:820px">
+  <a class="sl-back" href="{% url 'outfits:wear_list' %}">{% include "icons/arrow-left.svg" %}Історія використання</a>
+  <h1 class="h4 mb-1">{% if mode == "edit" %}Виправити запис{% else %}Позначити як ношений{% endif %}</h1>
+  <p class="text-muted small">Позначте речі, які ви справді використали. Зніміть позначки з невикористаних або додайте іншу річ зі свого гардероба.</p>
+  {% include "includes/form_errors.html" %}
+  <form method="post" novalidate class="sl-card"><div class="sl-card-body">
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.worn_on %}
+    <span class="form-label d-block">{{ form.items.label }}</span>
+    {% for error in form.items.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>Позначте щонайменше одну річ.</span></div>{% endfor %}
+    <div class="sl-wear-proposed">
+      {% for choice in form.items %}{% if choice.data.value.value in proposed %}
+        <label class="sl-option" for="{{ choice.id_for_label }}">{{ choice.tag }}<img src="{% url 'wardrobe:item_photo' choice.data.value.value %}" alt="" class="sl-wear-thumb"><span>{{ choice.choice_label }}</span></label>
+      {% endif %}{% endfor %}
+    </div>
+    <details class="sl-more mt-3">
+      <summary>Додати іншу річ з гардероба</summary>
+      <div class="sl-wear-all">
+        {% for choice in form.items %}{% if choice.data.value.value not in proposed %}
+          {% ifchanged choice.data.value.instance.subcategory.category_id %}<div class="sl-dropdown-group">{{ choice.data.value.instance.subcategory.category.name }}</div>{% endifchanged %}
+          <label class="sl-option" for="{{ choice.id_for_label }}">{{ choice.tag }}<img src="{% url 'wardrobe:item_photo' choice.data.value.value %}" alt="" class="sl-wear-thumb" loading="lazy"><span>{{ choice.choice_label }}</span></label>
+        {% endif %}{% endfor %}
+      </div>
+    </details>
+    <div class="sl-sticky-actions mt-3">
+      <button class="btn btn-primary" type="submit">{% include "icons/check.svg" %}Підтвердити</button>
+      <a class="btn btn-outline-secondary" href="{% url 'outfits:wear_list' %}">Скасувати</a>
+    </div>
+  </div></form>
+  {% if mode == "edit" %}
+    <form method="post" action="{% url 'outfits:wear_delete' record.pk %}" class="mt-3">{% csrf_token %}
+      <button class="btn btn-outline-danger btn-sm" type="submit">{% include "icons/trash.svg" %}Видалити запис</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

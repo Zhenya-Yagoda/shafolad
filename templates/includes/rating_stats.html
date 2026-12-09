@@ -1,0 +1,38 @@
+{% load wardrobe_analytics %}{% comment %}
+Особиста статистика оцінок (спільна для «Оцінок образів» і «Оцінених капсул»). rs - outfits.rating_display.stats_block.
+Числа завжди підписано; смуги розподілу - частка відповідей, смуги середніх - шкала до 5.
+note - пояснення сторінки (рядковий літерал у include).
+{% endcomment %}
+<section class="sl-card mb-3 sl-rstats" aria-labelledby="{{ sid }}"><div class="sl-card-body">
+  <h2 class="h5 mb-2" id="{{ sid }}">Статистика</h2>
+  <dl class="sl-rstats-tiles" data-rstats-tiles>
+    <div><dt>Середня оцінка</dt><dd><strong>{{ rs.overall_avg|floatformat:2 }}</strong> <span>з 5</span></dd></div>
+    <div><dt>{{ rs.total_label }}</dt><dd><strong>{{ rs.total }}</strong></dd></div>
+    <div><dt>Оцінки 4–5</dt><dd><strong>{{ rs.high }}</strong> <span>із {{ rs.total }}</span></dd></div>
+  </dl>
+  {% if note %}<p class="small text-muted mb-2">{{ note }}</p>{% endif %}
+  <div class="sl-rstats-grid">
+    <div>
+      <h3 class="sl-rstats-title">Розподіл загальних оцінок</h3>
+      <ul class="sl-rstats-bars" data-rstats-distribution>
+        {% for d in rs.distribution %}
+        <li><span class="sl-rstats-label sl-rstats-stars"><span aria-hidden="true">{% for k in "12345" %}{% if forloop.counter <= d.stars %}★{% else %}☆{% endif %}{% endfor %}</span><span class="visually-hidden">{{ d.stars }} з 5</span></span>
+          <span class="sl-rstats-track" aria-hidden="true"><span class="sl-rstats-fill" style="width: {{ d.pct }}%"></span></span>
+          <span class="sl-rstats-value">{{ d.n }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3 class="sl-rstats-title">Середні оцінки за критеріями</h3>
+      <ul class="sl-rstats-bars" data-rstats-criteria>
+        {% for c in rs.criteria %}{% include "includes/rating_avg_row.html" with row=c forms="відповідь,відповіді,відповідей" %}{% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% if rs.groups %}
+  <h3 class="sl-rstats-title mt-3">{{ rs.groups_title }}</h3>
+  <ul class="sl-rstats-bars sl-rstats-groups" data-rstats-groups>
+    {% for g in rs.groups %}{% include "includes/rating_avg_row.html" with row=g forms=rs.count_forms %}{% endfor %}
+  </ul>
+  {% endif %}
+</div></section>

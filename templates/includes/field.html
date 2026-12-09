@@ -1,0 +1,15 @@
+<div class="sl-field{% if field.errors %} has-error{% endif %}">
+  {% if field.field.widget.allow_multiple_selected %}
+    <span class="form-label d-block">{{ field.label }}</span>
+    <div class="sl-chips">
+      {% for choice in field %}
+        <label class="sl-chip" for="{{ choice.id_for_label }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+</div>

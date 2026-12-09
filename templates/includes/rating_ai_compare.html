@@ -1,0 +1,24 @@
+{% load wardrobe_analytics %}{% comment %}
+Порівняння з оцінками ШІ (спільне). ai - outfits.rating_display.ai_block: для кожного критерію середні користувача
+й ШІ за тими самими парами та кількість пар. Середня різниця й частка близьких оцінок показуються лише в
+адміністративній статистиці; середні описують узгодженість оцінок, а не точність ШІ.
+{% endcomment %}
+<section class="sl-card mb-3 sl-rstats" aria-labelledby="{{ sid }}" data-rstats-ai><div class="sl-card-body">
+  <h2 class="h5 mb-1" id="{{ sid }}">Порівняння з оцінками ШІ</h2>
+  <p class="small text-muted mb-1">Оцінка ШІ (Google Gemini) є додатковою думкою щодо {{ ai.subject }} та не замінює вашу особисту оцінку.</p>
+  <p class="small text-muted mb-2">Порівнюються лише результати, для яких є обидві оцінки за критерієм. Ваші бали взято на момент запиту до ШІ, тож пізніші зміни вашої оцінки на порівняння не впливають.{% if ai.not_assessable %} ШІ не зміг оцінити через брак даних: {{ ai.not_assessable }}.{% endif %}</p>
+  <p class="sl-rstats-legend small mb-2" aria-hidden="true"><span><i class="sl-rstats-key is-user"></i>Ваша оцінка</span><span><i class="sl-rstats-key is-ai"></i>Оцінка ШІ</span></p>
+  <div class="sl-rstats-ai">
+    {% for r in ai.rows %}
+    <div class="sl-rstats-ai-item">
+      <h3 class="sl-rstats-ai-head"><span>{{ r.label }}</span><span class="sl-rstats-n">{% if r.n %}{{ r.n }} {{ r.n|uk_plural:"пара,пари,пар" }}{% else %}немає пар{% endif %}</span></h3>
+      {% if r.n %}
+      <ul class="sl-rstats-bars sl-rstats-pair">
+        <li><span class="sl-rstats-label">Ви</span><span class="sl-rstats-track" aria-hidden="true"><span class="sl-rstats-fill is-user" style="width: {{ r.user.pct }}%"></span></span><span class="sl-rstats-value"><strong>{{ r.user.avg|floatformat:2 }}</strong></span></li>
+        <li><span class="sl-rstats-label">ШІ</span><span class="sl-rstats-track" aria-hidden="true"><span class="sl-rstats-fill is-ai" style="width: {{ r.ai.pct }}%"></span></span><span class="sl-rstats-value"><strong>{{ r.ai.avg|floatformat:2 }}</strong></span></li>
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div></section>

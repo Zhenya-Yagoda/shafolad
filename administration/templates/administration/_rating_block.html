@@ -1,0 +1,55 @@
+{% load wardrobe_analytics %}{% comment %}
+Блок оцінок (образів або капсул): r - administration.stats.RatingStats (таблиці); jr - дії збереження з журналу
+(administration.metrics), jw - його вікно. Основна частина - збережені оцінки (поточний стан) і події за період;
+зв'язок зі збереженими капсулами й дії оцінювання за журналом - у згорнутих подробицях (це інша величина:
+повторне оцінювання оновлює той самий запис, але є окремою дією). Лише агрегати по всій системі.
+{% endcomment %}
+<section class="sl-card sl-adm-card" aria-labelledby="adm-s-{{ section }}" data-adm-section="{{ section }}">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-{{ section }}">{% with "icons/"|add:icon|add:".svg" as icon_tpl %}{% include icon_tpl %}{% endwith %}{{ title }}</h2>
+    {% if not r.total %}
+      <p class="sl-adm-empty" data-adm-empty="{{ section }}">{{ unit|capfirst }} ще немає.</p>
+    {% else %}
+    <div class="sl-adm-stats sl-adm-stats-3">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="{{ section }}-total">{{ r.total }}</span><span class="sl-adm-label">{{ r.total|uk_plural:"оцінка,оцінки,оцінок" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="{{ section }}-users">{{ r.users }}</span><span class="sl-adm-label">{{ r.users|uk_plural:"користувач,користувачі,користувачів" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="{{ section }}-avg">{{ r.average }}</span><span class="sl-adm-label">середня з 5</span></div>
+    </div>
+    <h3 class="sl-adm-subtitle">Розподіл загальної оцінки</h3>
+    <ul class="sl-adm-bars" data-adm="{{ section }}-distribution">
+      {% for d in r.distribution %}<li><span class="sl-adm-bar-label">{{ d.score }} {% include "icons/star.svg" %}</span><span class="sl-adm-bar" aria-hidden="true"><span style="width: {{ d.width }}%"></span></span><span class="sl-adm-bar-count" data-score="{{ d.score }}">{{ d.count }} <small>({{ d.percent }}%)</small></span></li>{% endfor %}
+    </ul>
+    {% if r.created_in_period is not None %}
+    <ul class="sl-adm-period-list" data-adm="{{ section }}-period">
+      <li>Нові оцінки {{ s.period_phrase }}: <strong>{{ r.created_in_period }}</strong></li>
+      <li>Раніше збережені й змінені {{ s.period_phrase }}: <strong>{{ r.updated_in_period }}</strong></li>
+    </ul>
+    {% endif %}
+    {% if r.criteria %}
+    <h3 class="sl-adm-subtitle">Середні оцінки за критеріями</h3>
+    <ul class="sl-adm-bars sl-adm-bars-wide" data-adm="{{ section }}-criteria">
+      {% for c in r.criteria %}<li data-criterion="{{ c.name }}"><span class="sl-adm-bar-label">{{ c.label }}</span>{% if c.n %}<span class="sl-adm-bar" aria-hidden="true"><span style="width: {{ c.width }}%"></span></span><span class="sl-adm-bar-count"><span data-adm-avg>{{ c.avg }}</span> <small>· {{ c.n }} {{ c.n|uk_plural:"відповідь,відповіді,відповідей" }}</small></span>{% else %}<span class="sl-adm-bar-empty">немає відповідей</span>{% endif %}</li>{% endfor %}
+    </ul>
+    <details class="sl-adm-hint" data-adm="{{ section }}-criteria-dist">
+      <summary>Розподіл оцінок за критеріями</summary>
+      <table class="sl-adm-cmp sl-adm-dist">
+        <thead><tr><th scope="col">Критерій</th>{% for d in r.distribution %}<th scope="col">{{ d.score }}</th>{% endfor %}<th scope="col">Усього</th></tr></thead>
+        <tbody>
+          {% for c in r.criteria %}<tr data-criterion="{{ c.name }}"><th scope="row">{{ c.label }}</th>{% for x in c.counts %}<td data-label="{{ x.score }}">{{ x.count }}</td>{% endfor %}<td data-label="Усього"><strong>{{ c.n }}</strong></td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <p class="mb-0">Кількість оцінок кожного бала за шкалою 1–5. Пропущені критерії не враховуються (не вважаються нулем), тому «Усього» за критерієм може бути меншим за кількість оцінок.</p>
+    </details>
+    {% endif %}
+    {% endif %}
+    <details class="sl-adm-hint">
+      <summary>Подробиці</summary>
+      <ul>
+        {% if r.linked is not None %}<li data-adm="{{ section }}-linked">Оцінки, пов'язані зі збереженою капсулою: <strong>{{ r.linked }}</strong>. Оцінити можна й незбережений результат, а видалення капсули оцінку не видаляє.</li>{% endif %}
+        {% if jr %}<li data-adm="{{ section }}-journal">Дії оцінювання за журналом (з {{ jw.start|date:"d.m.Y" }}): створено <strong>{{ jr.created }}</strong>, змінено <strong>{{ jr.updated }}</strong>. Це кількість дій, а не збережених оцінок.</li>{% endif %}
+        <li>Повторна оцінка того самого {% if section == "capsule-ratings" %}результату формування капсули{% else %}образу в тих самих умовах{% endif %} оновлює наявну, тому показано кількість збережених оцінок; розподіл і середнє – за останніми значеннями.</li>
+        <li>Нові оцінки – за датою створення, змінені – за датою останнього оновлення.</li>
+      </ul>
+    </details>
+  </div>
+</section>

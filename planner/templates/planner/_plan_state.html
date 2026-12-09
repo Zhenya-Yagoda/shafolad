@@ -1,0 +1,4 @@
+{% comment %}Стан підтвердженого образу: позначка, причини перевірки й інформаційні рядки (pv - PlanView).{% endcomment %}
+{% if pv.state == "review" %}<span class="sl-status sl-plan-state is-review">потребує перевірки</span>{% elif pv.state == "unchecked" %}<span class="sl-status sl-plan-state is-unchecked">актуальність не перевірено</span>{% else %}<span class="sl-status sl-plan-state is-ok">підтверджено</span>{% endif %}
+{% if pv.check.all_reasons %}<ul class="small text-danger mb-1 sl-plan-reasons">{% for r in pv.check.all_reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+{% if pv.check.info %}<ul class="small text-muted mb-1 sl-plan-info">{% for r in pv.check.info %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}

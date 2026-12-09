@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{# «План на вибрані дні»: дні завантажуються фрагментами по одному; вибрані варіанти зберігаються однією формою. #}
+{% block title %}План на вибрані дні{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="plan-title">
+  <div><h1 id="plan-title">План на вибрані дні</h1><p class="sl-hero-count">Днів: {{ days|length }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'planner:calendar_period' %}?start={{ first_day|date:'Y-m-d' }}">{% include "icons/calendar.svg" %}До календаря</a>
+    <a class="btn btn-outline-primary" href="{{ plan_url }}&amp;run=1">{% include "icons/sparkles.svg" %}Підібрати образи для непідтверджених груп</a>
+  </div>
+</section>
+{% include "planner/_confirm_result.html" %}
+<p class="small text-muted" data-planner-queue-status role="status" aria-live="polite">{% if run %}Образи підбираються по черзі для кожного дня; це може тривати кілька секунд на день.{% else %}Показано збережені образи й склад подій. Підбір запускається лише кнопкою «Підібрати образи для непідтверджених груп».{% endif %}</p>
+<p class="small text-muted">Крок 2 із 2: позначте «Зберегти цей образ» біля потрібних груп подій (основний образ і окремий образ дня позначаються окремо; за потреби - «Вибрати інший») і натисніть «Зберегти вибрані образи». Підтверджені образи не перезаписуються; змінити їх можна лише кнопкою «Замінити образ».</p>
+<noscript><p class="small text-danger">Без JavaScript ця сторінка не працює: відкрийте сторінку потрібного дня («Переглянути день») - там можна підібрати й підтвердити образи для одного дня.</p></noscript>
+<form method="post" action="{% url 'planner:calendar_plan_confirm' %}" data-planner-batch data-status-url="{% url 'planner:calendar_plan_status' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ plan_url }}">
+  <div data-planner-queue data-run="{% if run %}1{% endif %}">
+    {% for d in days %}
+    <section class="mb-4" data-planner-queue-day data-day="{{ d.day|date:'Y-m-d' }}" data-url="{% url 'planner:calendar_day_fragment' d.day|date:'Y-m-d' %}{% if run %}?run=1{% if batch_id %}&amp;batch={{ batch_id }}{% endif %}{% endif %}">
+      <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+        <h2 class="h5 mb-0">{{ d.day|date:"l, d.m.Y" }}</h2>
+        <a class="small" href="{% url 'planner:calendar_day' d.day|date:'Y-m-d' %}">Переглянути день</a>
+      </div>
+      <p class="small text-muted" data-planner-queue-wait>{% if d.count %}Очікує…{% else %}Подій немає.{% endif %}</p>
+      <noscript><p class="small"><a href="{% url 'planner:calendar_day' d.day|date:'Y-m-d' %}">Відкрити день</a></p></noscript>
+    </section>
+    {% endfor %}
+  </div>
+  {% comment %}
+  Закріплена панель: лічильник вибору й (після збереження) короткий підсумок з переходами «Подробиці» (повний
+  перелік нижче - лише за натисканням) і «До календаря». Сторінка після збереження сама не прокручується.
+  {% endcomment %}
+  <div class="sl-planner-run sl-batch-bar">
+    <button type="submit" class="btn btn-primary" data-batch-submit disabled>{% include "icons/check.svg" %}Зберегти вибрані образи</button>
+    <span class="small" data-batch-count role="status" aria-live="polite">Вибрано: 0.</span>
+    <span class="sl-batch-links" data-batch-links hidden>
+      <button type="button" class="btn btn-sm btn-link" data-batch-details>Подробиці</button>
+      <a class="btn btn-sm btn-link" href="{% url 'planner:calendar_period' %}?start={{ first_day|date:'Y-m-d' }}" data-batch-calendar>До календаря</a>
+    </span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-planner-queue-stop hidden>Зупинити після поточного дня</button>
+  </div>
+  <div class="small sl-batch-result" id="batch-result" data-batch-result role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+{% comment %}Один перелік речей для всіх панелей «Побажання до образу» (скрипт копіює його у відкриту панель).{% endcomment %}
+<template id="planner-pref-items">{% include "planner/_pref_item_options.html" %}</template>
+{% include "planner/_plan_genai_dialog.html" %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=8">
+{% if visualization_enabled %}<link rel="stylesheet" href="{% static 'outfit_visualization/board.css' %}?v=8">
+<script src="{% static 'outfit_visualization/board.js' %}?v=8" defer></script>{% endif %}
+<script src="{% static 'planner/planner.js' %}?v=8" defer></script>{% endblock %}

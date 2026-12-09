@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{# «Оцінені капсули»: статистика власних оцінок, порівняння з оцінками ШІ, список оцінок зі знімком складу, #}
+{# зміна (форма з поточними балами) і видалення. #}
+{% block title %}Оцінені капсули{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="crate-list-title">
+  <div><h1 id="crate-list-title">Оцінені капсули</h1><p class="sl-hero-count">Оцінено результатів: {{ stats.total }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:list' %}">{% include "icons/briefcase.svg" %}Мої капсули</a>
+    <a class="btn btn-primary" href="{% url 'capsules:builder' %}">{% include "icons/plus.svg" %}Нова капсула</a>
+  </div>
+</section>
+{% if not stats.total %}
+  <section class="sl-empty"><div class="sl-empty-icon">{% include "icons/star.svg" %}</div>
+    <h2>Оцінок ще немає</h2><p>Оцініть капсулу в блоці «Оцініть капсулу» під результатом формування або на сторінці збереженої капсули. Оцінки не впливають на формування капсул.</p></section>
+{% else %}
+{% include "includes/rating_stats.html" with rs=rs sid="crate-stats" note="Ваші оцінки сформованих капсул. Пропущені необов'язкові шкали не враховуються в середньому." %}
+{% if ai_block %}{% include "includes/rating_ai_compare.html" with ai=ai_block sid="crate-ai" %}{% endif %}
+
+<h2 class="h5 mb-2">Оцінки</h2>
+{% for r in ratings %}
+<article class="sl-card mb-3" aria-labelledby="crate-{{ r.pk }}" data-crate-row><div class="sl-card-body">
+  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+    <h3 class="h6 mb-0" id="crate-{{ r.pk }}">{{ r.kind_label|default:r.kind }}</h3>
+    <span class="small text-muted">оцінено {{ r.updated_at|date:"d.m.Y H:i" }}</span>
+    <span class="sl-crate-badge ms-auto"><span aria-hidden="true">{% for k in "12345" %}{% if forloop.counter <= r.overall %}★{% else %}☆{% endif %}{% endfor %}</span><span class="visually-hidden">загальна {{ r.overall }} з 5</span></span>
+  </div>
+  <p class="small mb-1">
+    {% if r.weather_mode == "forecast" %}Прогноз{% if r.days %}, днів: {{ r.days }}{% endif %}{% elif r.weather_mode == "manual" %}Температура вручну{% else %}За сезоном{% endif %}
+    · запитано образів: {{ r.outfits_requested }}{% if r.dressy_outfits %} (з них для особливої події: {{ r.dressy_outfits }}){% endif %}{% if r.max_items %} · ліміт речей: {{ r.max_items }}{% endif %}</p>
+  <p class="small mb-1">Речей: {{ r.items_count }}{% if r.accessories_count %} (аксесуарів: {{ r.accessories_count }}){% endif %} · різних образів: {{ r.outfits_count }} · комплектів: {{ r.kits_count }} · вимог виконано: {{ r.coverage }} з {{ r.total_needs }}</p>
+  <p class="small mb-2">{% if r.capsule %}Збережена капсула: <a href="{{ r.capsule.get_absolute_url }}">{{ r.capsule.title }}</a>{% else %}<span class="text-muted">Результат не збережено як капсулу або капсулу змінено чи видалено; склад нижче – на момент оцінювання.</span>{% endif %}</p>
+  <ul class="sl-crate-items list-unstyled mb-2" aria-label="Склад на момент оцінювання">
+    {% for line in r.all_lines %}<li>{% if line.item_id %}<a href="{% url 'wardrobe:item_detail' line.item_id %}">{{ line.subcategory_name }}{% if line.color_name %} ({{ line.color_name|lower }}){% endif %}</a>{% else %}{{ line.subcategory_name }}{% if line.color_name %} ({{ line.color_name|lower }}){% endif %} <span class="text-muted">– річ видалено</span>{% endif %}{% if line.is_accessory %} <span class="text-muted">· аксесуар</span>{% endif %}</li>{% endfor %}
+  </ul>
+  <p class="small {% if r.ai_eval %}mb-1{% else %}mb-2{% endif %}" data-crate-scores><span class="fw-semibold">Ваша оцінка:</span> {{ r.scores_text }}</p>
+  {% if r.ai_eval %}
+  <p class="small mb-1" data-crate-ai-overall><span class="fw-semibold">Оцінка ШІ (Google Gemini):</span>
+    загальна оцінка – {% if r.ai_eval.assessable %}{{ r.ai_eval.row.overall }} з 5{% else %}не визначено{% endif %}
+    <span class="text-muted">· оцінено {{ r.ai_eval.row.finished_at|date:"d.m.Y" }}</span></p>
+  <details class="mb-2" data-crate-ai>
+    <summary class="small">Оцінка ШІ (Google Gemini)</summary>
+    <div class="mt-2">{% include "outfit_genai/_capsule_eval_result.html" with ev=r.ai_eval compact=True %}</div>
+    <p class="small text-muted mt-2 mb-0">Оцінка стосується даних капсули на момент запиту.{% if r.capsule %} Чи змінилися відтоді фото чи характеристики речей, видно на <a href="{{ r.capsule.get_absolute_url }}#capsule-ai-eval">сторінці капсули</a>.{% endif %}</p>
+  </details>
+  {% endif %}
+  <details>
+    <summary class="small">Змінити або видалити</summary>
+    {% url 'capsules:rating_edit' r.pk as edit_url %}
+    {% with r.pk|stringformat:"s" as pk_s %}{% with "crate-"|add:pk_s as rate_prefix %}
+    <div class="mt-2">{% include "capsules/_rating_form.html" with rating=r rating_scales=r.scales prefix=rate_prefix action=edit_url %}</div>
+    {% endwith %}{% endwith %}
+    <form method="post" action="{% url 'capsules:rating_delete' r.pk %}" class="mt-2" data-crate-confirm="Видалити цю оцінку? Капсула й речі лишаться без змін.">
+      {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">{% include "icons/trash.svg" %}Видалити оцінку</button>
+    </form>
+  </details>
+</div></article>
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'capsules/capsules_v3.css' %}?v=12">
+<link rel="stylesheet" href="{% static 'shafolad/css/rating_stats.css' %}?v=1">
+<script src="{% static 'capsules/capsule_rating.js' %}?v=2" defer></script>{% endblock %}

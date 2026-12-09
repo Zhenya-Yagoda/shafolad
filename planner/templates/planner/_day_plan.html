@@ -1,0 +1,55 @@
+{% comment %}
+План одного дня: групи подій, погода кожної події, рекомендований образ і альтернативи, побажання для групи.
+Використовується на сторінці дня й як фрагмент сторінки кількох днів (fragment). Групи без підбору (not_run, режим
+заміни replace_slot - «Підібрати інший» для одного підтвердженого образу) не показуються: їх не перебудовано.
+{% endcomment %}
+<div class="sl-planner-plan" data-planner-plan="{{ day|date:'Y-m-d' }}">
+{% if not plan or not plan.groups %}
+  <p class="text-muted">{% if events %}Усі події дня не враховуються.{% else %}Подій немає.{% endif %}</p>
+{% else %}
+{% for g in plan.groups %}{% if not g.not_run %}
+<section class="sl-card mb-3 sl-planner-group" aria-labelledby="group-{{ g.uid }}" data-day-group data-day="{{ day|date:'Y-m-d' }}" data-slot="{{ g.slot }}" data-plan="{{ g.confirmed.plan.pk|default:'' }}"><div class="sl-card-body">
+  <h3 class="h6 mb-1" id="group-{{ g.uid }}">{% if g.separate %}Окремий образ{% elif plan.groups|length > 1 %}Основний образ дня{% else %}Образ дня{% endif %}</h3>
+  <ul class="sl-planner-group-events list-unstyled small mb-2">
+    {% for c in g.events %}
+    <li><strong>{{ c.event.title }}</strong> · {{ c.event.time_label }} · {{ c.event.type_label }}
+      {% for line in c.weather_lines %}<span class="d-block text-muted">{{ line }}</span>{% endfor %}
+      {% if c.problem %}<span class="d-block text-danger">{{ c.problem }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if g.blocked %}
+    <p class="small text-danger mb-1">Для цієї групи образ не підбирався:</p>
+    <ul class="small text-danger mb-0">{% for b in g.blocked %}<li>{{ b }}</li>{% endfor %}</ul>
+  {% elif g.result.status == "error" %}
+    <p class="small text-danger mb-0">{{ g.result.error }}</p>
+  {% elif g.result.status != "ok" or not g.result.outfits %}
+    {% for r in g.result.reasons %}<p class="small text-danger mb-1">{{ r }}</p>{% empty %}<p class="small text-danger mb-1">Образів для цих умов не знайдено.</p>{% endfor %}
+    {% if not g.separate and g.events|length > 1 %}<p class="small mb-0">Можна позначити одну з подій як «окремий образ».</p>{% endif %}
+  {% else %}
+    {% if g.confirmed %}<p class="small mb-2 sl-plan-note">Для цієї групи вже є підтверджений образ (вище). Замінити його можна лише кнопкою «Підтвердити заміну» з позначкою згоди.</p>{% endif %}
+    {% if g.order_note %}<p class="small text-muted mb-2">{{ g.order_note }}</p>{% endif %}
+    {% with outfit=g.result.outfits.0 %}{% include "planner/_outfit_card.html" with title="Рекомендований образ" alt=0 %}{% endwith %}
+    {% if g.result.outfits|length > 1 %}
+    <details class="mt-2"><summary>Альтернативи ({{ g.result.outfits|length|add:"-1" }})</summary>
+      <div class="sl-planner-alts">{% for outfit in g.result.outfits|slice:"1:" %}{% include "planner/_outfit_card.html" with title="Альтернатива" alt=forloop.counter %}{% endfor %}</div>
+    </details>
+    {% endif %}
+  {% endif %}
+  {% if not g.blocked %}
+  <details class="mt-2 sl-planner-pref"{% if g.pref.item or g.pref.base %} open{% endif %}>
+    <summary class="small">Побажання до образу{% if g.result.preference_note %}: {{ g.result.preference_note }}{% endif %}</summary>
+    <form method="get" action="{% url 'planner:calendar_day' day|date:'Y-m-d' %}" class="row g-2 mt-1">
+      <input type="hidden" name="run" value="1">
+      {% if replace_slot %}<input type="hidden" name="replace" value="{{ replace_slot }}">{% endif %}
+      {% for key, v in pref_values.items %}{% if key != g.key %}{% if v.item %}<input type="hidden" name="pref_item_{{ key }}" value="{{ v.item }}">{% endif %}{% if v.base %}<input type="hidden" name="pref_base_{{ key }}" value="{{ v.base }}">{% endif %}{% endif %}{% endfor %}
+      {% include "planner/_pref_fields.html" with lazy=False %}
+      <div class="col-12 col-md-3 d-flex align-items-end"><button type="submit" class="btn btn-sm btn-outline-primary">Підібрати з побажанням</button></div>
+      <p class="form-text col-12 mb-0">Побажання не скасовує правил погоди й ситуації: якщо річ їм не відповідає, система пояснить чому. Якщо вибрано конкретну річ, тип основи не враховується.</p>
+    </form>
+  </details>
+  {% endif %}
+</div></section>
+{% endif %}{% endfor %}
+{% if plan.skipped %}<p class="small text-muted">Не враховано: {% for e in plan.skipped %}«{{ e.title }}»{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% endif %}
+</div>

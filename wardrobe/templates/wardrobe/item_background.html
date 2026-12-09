@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Видалення фону{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:760px">
+  <a class="sl-back" href="{% url 'wardrobe:item_detail' item.pk %}">{% include "icons/arrow-left.svg" %}До предмета</a>
+  <h1 class="h4 mb-3">Перевірте результат видалення фону</h1>
+  <div class="sl-compare mb-3">
+    <figure><img src="{% url 'wardrobe:item_photo' item.pk %}?v=original" alt="Початкове фото"><figcaption>Початкове фото</figcaption></figure>
+    <figure><img class="sl-transparent-bg" src="{{ processed_url }}" alt="Фото без фону"><figcaption>Без фону</figcaption></figure>
+  </div>
+  <p class="small text-muted">Перевірте, чи предмет вирізано повністю (наприклад, обидві частини пари взуття) і чи не лишились тіні.
+    Початкове фото в будь-якому разі зберігається.</p>
+  <form method="post" action="{% url 'wardrobe:item_background_apply' item.pk %}" class="sl-card"><div class="sl-card-body">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}">
+    {% if suggested_color %}
+      <input type="hidden" name="color" value="{{ suggested_color.pk }}">
+      <p class="mb-2">Колір за маскою предмета: <span class="sl-color-dot" data-color="{{ suggested_color.name }}" aria-hidden="true"></span> <strong>{{ suggested_color.name }}</strong>
+        {% if item.color %}(зараз: {{ item.color.name }}{% if item.color_source == "auto" %}, визначено автоматично{% endif %}){% endif %}</p>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="color_confirm" id="color_confirm" value="1">
+        <label class="form-check-label" for="color_confirm">Застосувати цей колір як підтверджений</label>
+        <div class="form-text">Без позначки колір зміниться лише якщо поточний не підтверджено вами.</div>
+      </div>
+    {% elif color_message %}
+      <p class="small text-muted mb-3">Колір: {{ color_message }}</p>
+    {% endif %}
+    <div class="sl-sticky-actions">
+      <button class="btn btn-primary" type="submit">{% include "icons/check.svg" %}Використати фото без фону</button>
+      <a class="btn btn-outline-secondary" href="{% url 'wardrobe:item_detail' item.pk %}">Залишити як є</a>
+    </div>
+  </div></form>
+</div>
+{% endblock %}

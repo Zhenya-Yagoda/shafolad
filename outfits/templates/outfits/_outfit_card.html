@@ -1,0 +1,39 @@
+<article class="sl-card sl-outfit" aria-labelledby="outfit-{{ outfit.rank }}">
+  <div class="sl-card-body">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      {% if outfit.position %}<h3 class="h6 mb-0" id="outfit-{{ outfit.rank }}">Образ {{ outfit.position }}</h3>{% else %}<h2 class="h6 mb-0" id="outfit-{{ outfit.rank }}">Образ {{ outfit.rank }}</h2>{% endif %}
+    </div>
+    <ul class="sl-outfit-items list-unstyled">
+      {% for part in outfit.items %}
+      <li>
+        <a href="{% url 'wardrobe:item_detail' part.item.pk %}" class="sl-outfit-item">
+          <img class="sl-item-photo" src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="{{ part.item.subcategory.name }}" loading="lazy">
+          <span class="sl-outfit-caption">
+            <strong>{{ part.item.subcategory.name }}</strong>
+            <span>{% if part.item.color %}{{ part.item.color.name }}{% else %}колір не визначено{% endif %}</span>
+            {% if part.removable %}<span class="sl-outfit-note">знімний шар для вулиці</span>{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="small mb-2">Для умов: {{ summary.event|lower }}, {{ summary.day|date:"d.m.Y" }}{% if summary.temps %}, {{ summary.temps }}{% endif %}{% if summary.formality %}; рівень формальності: {{ summary.formality }}{% endif %}.</p>
+    {% if outfit.notes %}
+      <details class="small text-muted"><summary>Чому цей образ</summary><ul class="mb-0">{% for n in outfit.notes %}<li>{{ n }}</li>{% endfor %}</ul></details>
+    {% endif %}
+    <div class="sl-outfit-actions">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'outfits:wear_create' %}?day={{ summary.day|date:'Y-m-d' }}{% for part in outfit.items %}&amp;item={{ part.item.pk }}{% endfor %}">{% include "icons/check.svg" %}Позначити як ношений</a>
+      {% if visualization_enabled %}{% include "outfit_visualization/_button.html" %}{% endif %}
+      {% include "outfit_genai/_button.html" %}
+      {% if outfit.rating_token %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-rate-open data-token="{{ outfit.rating_token }}"
+              data-has-temp="{{ outfit.has_temperature|yesno:'1,0' }}" data-rating-id="{{ outfit.rating.pk|default:'' }}"
+              data-overall="{{ outfit.rating.overall|default:'' }}" data-weather_fit="{{ outfit.rating.weather_fit|default:'' }}"
+              data-occasion_fit="{{ outfit.rating.occasion_fit|default:'' }}" data-look="{{ outfit.rating.look|default:'' }}"
+              aria-describedby="rating-badge-{{ outfit.rank }}">{% include "icons/star.svg" %}<span data-rate-label>{% if outfit.rating %}Змінити оцінку{% else %}Оцінити образ{% endif %}</span></button>
+      <span class="sl-rating-badge" id="rating-badge-{{ outfit.rank }}" data-rating-badge>{% if outfit.rating %}Ваша оцінка: <span aria-hidden="true">{% for k in "12345" %}{% if forloop.counter <= outfit.rating.overall %}★{% else %}☆{% endif %}{% endfor %}</span><span class="visually-hidden">{{ outfit.rating.overall }} з 5</span>{% endif %}</span>
+      {% endif %}
+      <span class="form-text">Перед збереженням можна змінити набір речей і дату.</span>
+    </div>
+  </div>
+</article>

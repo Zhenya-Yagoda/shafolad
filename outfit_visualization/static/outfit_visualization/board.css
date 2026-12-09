@@ -1,0 +1,42 @@
+/* Дошка образу: палітра «ШафоЛаду» (бежеві відтінки), без підкладок під основними речами. */
+.sl-board-dialog { width: min(920px, 96vw); max-height: 96vh; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--sl-border);
+  border-radius: var(--sl-radius-card); background: var(--sl-surface); color: var(--sl-text); box-shadow: 0 18px 48px rgba(92, 70, 61, .22); }
+.sl-board-dialog::backdrop { background: rgba(92, 70, 61, .38); }
+.sl-board-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.sl-board-head h2 { margin-right: auto; }
+.sl-board-modes { display: inline-flex; border: 1px solid var(--sl-border); border-radius: var(--sl-radius-pill); padding: 2px; background: var(--sl-cream); }
+.sl-board-modes[hidden] { display: none; }
+.sl-board-modes button { border: 0; background: transparent; color: var(--sl-text); padding: .3rem .85rem; border-radius: var(--sl-radius-pill); font-size: .9rem; }
+.sl-board-modes button[aria-pressed="true"] { background: var(--sl-mocha); color: #fff; }
+.sl-board-strip { list-style: none; display: flex; align-items: center; gap: .35rem; margin: 0 0 .6rem; padding: 0; overflow-x: auto; }
+.sl-board-strip[hidden] { display: none; }
+.sl-board-chip { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--sl-border); background: var(--sl-cream);
+  border-radius: var(--sl-radius-pill); padding: .2rem .7rem .2rem .25rem; font-size: .88rem; color: var(--sl-text); white-space: nowrap; }
+.sl-board-chip img { width: 28px; height: 28px; object-fit: contain; border-radius: 50%; background: #fff; }
+.sl-board-arrow { color: var(--sl-cappuccino); font-weight: 700; }
+/* Полотно: співвідношення сторін задає скрипт (--sl-board-ratio, --sl-board-r) за розмірами розкладки (ширина за
+   вмістом, висота не менше 1000 одиниць). Висоту обмежено 78vh через ширину: max-height порушив би співвідношення
+   сторін і розтягнув речі. */
+.sl-board-body { width: 100%; }
+.sl-board-canvas { position: relative; aspect-ratio: var(--sl-board-ratio, 4 / 5);
+  width: min(100%, calc(78vh * var(--sl-board-r, 0.8))); margin: 0 auto; overflow: hidden;
+  border-radius: 12px; background:
+    linear-gradient(180deg, var(--sl-cream) 0%, #F8EDE4 55%, var(--sl-latte) 100%); }
+.sl-board-canvas.is-loading::after { content: "Готуємо образ…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--sl-text-muted); }
+.sl-board-item { position: absolute; overflow: hidden; transition: left .45s ease, top .45s ease, width .45s ease, height .45s ease, opacity .3s ease; }
+.sl-board-item img { position: absolute; max-width: none; display: block; user-select: none; }
+.sl-board-item:not(.is-original) { overflow: visible; filter: drop-shadow(0 6px 10px rgba(92, 70, 61, .18)) drop-shadow(0 1px 1.5px rgba(92, 70, 61, .22)); }
+.sl-board-item.is-original { border-radius: 10px; box-shadow: 0 2px 8px rgba(92, 70, 61, .14); }
+/* М'яка світла зона позаду образу: ширша за речі, без рамки, плавно переходить у фон. */
+.sl-board-glow { position: absolute; z-index: 1; pointer-events: none; border-radius: 46% 46% 40% 40%; filter: blur(18px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .78) 55%, rgba(255, 252, 247, 0) 100%);
+  transition: left .45s ease, top .45s ease, width .45s ease, height .45s ease; }
+.sl-board-item.is-acc { overflow: visible; }
+.sl-board-accrow { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-top: .6rem; }
+.sl-board-accrow:empty { display: none; }
+.sl-board-accchip { margin: 0; width: 84px; text-align: center; font-size: .78rem; color: var(--sl-text-muted); }
+.sl-board-accchip img { width: 72px; height: 72px; object-fit: contain; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5) 60%, rgba(255, 255, 255, 0)); }
+.sl-board-note { margin-top: .6rem; }
+.sl-board-note:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .sl-board-item { transition: none; } }

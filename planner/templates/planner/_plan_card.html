@@ -1,0 +1,40 @@
+{% load planner_tags %}
+{% comment %}
+Підтверджений образ на сторінці дня (pv - PlanView). Це збережений план, а не поточна рекомендація й не запис
+використання одягу: новий підбір його не змінює; заміна й скасування - лише вручну.
+{% endcomment %}
+<article class="sl-card sl-outfit sl-planner-outfit sl-plan-card is-{{ pv.state }}" id="plan-{{ pv.plan.pk }}" aria-labelledby="plan-title-{{ pv.plan.pk }}" data-group data-plan-card data-day="{{ day|date:'Y-m-d' }}" data-slot="{{ pv.plan.slot }}" data-plan="{{ pv.plan.pk }}" data-state="{{ pv.state }}">
+  <div class="sl-card-body">
+    <h3 class="h6 mb-1" id="plan-title-{{ pv.plan.pk }}">{% if pv.plan.separate %}Окремий образ{% else %}Основний образ дня{% endif %} · підтверджений план</h3>
+    <p class="small text-muted mb-1">{% for title, time in pv.events %}«{{ title }}» ({{ time }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p class="small mb-1">{% include "planner/_plan_state.html" %}
+      <span class="text-muted">Підтверджено {{ pv.plan.confirmed_at|date:"d.m.Y H:i" }} · {% if pv.plan.source == "recommended" %}рекомендований образ{% else %}альтернатива {{ pv.plan.shown_position|add:"-1" }}{% endif %}{% if pv.plan.preference %} · побажання: {{ pv.plan.preference }}{% endif %}{% if pv.plan.checked_at %} · погоду перевірено {{ pv.plan.checked_at|date:"d.m.Y H:i" }}{% else %} · погоду після підтвердження не перевіряли{% endif %}</span></p>
+    <ul class="sl-outfit-items list-unstyled">
+      {% for part in pv.items %}
+      <li>
+        {% if part.item %}
+        <a href="{% url 'wardrobe:item_detail' part.item.pk %}" class="sl-outfit-item">
+          <img class="sl-item-photo" src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="{{ part.item.subcategory.name }}" loading="lazy">
+          <span class="sl-outfit-caption"><strong>{{ part.item.subcategory.name }}</strong>
+            <span>{% if part.item.color %}{{ part.item.color.name }}{% else %}колір не визначено{% endif %}</span>
+            {% if part.removable %}<span class="sl-outfit-note">знімний шар для вулиці</span>{% endif %}</span>
+        </a>
+        {% else %}
+        <span class="sl-outfit-item is-missing"><span class="sl-outfit-caption"><strong>{{ part.label }}</strong><span class="sl-outfit-note">річ видалено з гардероба</span></span></span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="sl-outfit-actions">
+      {% if day <= today and pv.board_ok %}<a class="btn btn-sm btn-outline-primary" href="{% url 'outfits:wear_create' %}?day={{ day|date:'Y-m-d' }}{% for part in pv.items %}&amp;item={{ part.item.pk }}{% endfor %}">{% include "icons/check.svg" %}Позначити як ношений</a>{% endif %}
+      {% if visualization_enabled and pv.board_ok %}{% plan_board_caption day pv.plan.separate as caption %}{% planner_board_data pv pv.plan.board_venue pv.board_id caption %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-board-open="{{ pv.board_id }}">{% include "icons/sparkles.svg" %}Візуалізувати образ</button>{% endif %}
+      {% if genai_enabled and pv.board_ok %}{% include "planner/_plan_genai_button.html" %}{% endif %}
+      {% comment %}Лише ця група: без скрипта - сторінка дня з підбором тільки цього слота (replace), зі скриптом -
+      панель заміни під карткою (фрагмент replace, як на сторінці плану); інші групи й показані варіанти не змінюються.{% endcomment %}
+      {% if can_confirm %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'planner:calendar_day' day|date:'Y-m-d' %}?run=1&amp;replace={{ pv.plan.slot|urlencode }}" data-day-replace="{% url 'planner:calendar_day_fragment' day|date:'Y-m-d' %}?replace={{ pv.plan.slot|urlencode }}">{% include "icons/refresh.svg" %}Підібрати інший</a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'planner:calendar_plan_cancel' pv.plan.pk %}?next={% url 'planner:calendar_day' day|date:'Y-m-d' %}">{% include "icons/trash.svg" %}Скасувати підтвердження</a>
+    </div>
+    <div data-replace-box></div>
+  </div>
+</article>

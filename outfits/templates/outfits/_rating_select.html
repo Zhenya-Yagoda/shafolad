@@ -1,0 +1,7 @@
+<div class="col-6 col-md-3">
+  <label class="form-label small mb-1" for="edit-{{ name }}-{{ r.pk }}">{{ label }}</label>
+  <select class="form-select form-select-sm" id="edit-{{ name }}-{{ r.pk }}" name="{{ name }}"{% if required %} required{% endif %}>
+    {% if not required %}<option value="">не оцінено</option>{% endif %}
+    {% for n in "12345" %}<option value="{{ n }}"{% if value|stringformat:"s" == n %} selected{% endif %}>{{ n }} з 5</option>{% endfor %}
+  </select>
+</div>

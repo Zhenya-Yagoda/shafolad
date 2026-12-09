@@ -1,0 +1,2 @@
+{% regroup pref_items by subcategory.category.name as cats %}
+{% for cat in cats %}<optgroup label="{{ cat.grouper }}">{% for it in cat.list %}<option value="{{ it.pk }}"{% if g.pref.item == it.pk|stringformat:"s" %} selected{% endif %}>{{ it.subcategory.name }}{% if it.color %} ({{ it.color.name|lower }}){% endif %}</option>{% endfor %}</optgroup>{% endfor %}

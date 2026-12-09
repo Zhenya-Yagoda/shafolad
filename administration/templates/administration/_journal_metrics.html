@@ -1,0 +1,111 @@
+{% load wardrobe_analytics %}{% comment %}
+Журнальні показники: m - administration.metrics.JournalMetrics. Лише агрегати; user_ref, склад образів, капсул і подій
+сюди не передаються. Формули - у docstring administration/metrics.py; на сторінці - короткі підписи й підказки
+<details> (відкриваються дотиком, тож працюють і на телефоні).
+{% endcomment %}
+{% if not m.available %}
+<section class="sl-card sl-adm-card" data-adm-section="journal">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title">{% include "icons/chart-bar.svg" %}Активність і якість рекомендацій</h2>
+    <p class="sl-adm-empty" data-adm-empty="journal">{{ m.reason }}</p>
+  </div>
+</section>
+{% else %}
+{% if not m.recording %}
+<p class="sl-adm-journal sl-adm-journal-warn" role="alert" data-adm="journal-not-recording">
+  <strong>Журнал зараз не записує нові події:</strong> {{ m.recording_reason }}. Активних користувачів за тиждень і
+  активацію не обчислено; інші показники можуть бути неповними. Збережені події не змінено.
+</p>
+{% endif %}
+<p class="sl-adm-journal" data-adm="journal-window">
+  Журнал подій ведеться з <strong>{{ m.obs_start|date:"d.m.Y H:i" }}</strong>.
+  {% if m.recording and not m.window.covers_period %}Вибраний період охоплено не повністю: дані журналу з {{ m.window.start|date:"d.m.Y H:i" }}.{% endif %}
+</p>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-s-activity" data-adm-section="activity">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-s-activity">{% include "icons/users.svg" %}Активність і використання</h2>
+    <div class="sl-adm-stats sl-adm-stats-wide">
+      <div class="sl-adm-stat" data-adm="wau">
+        {% if m.wau.complete %}
+          <span class="sl-adm-num">{{ m.wau.value }}</span>
+          <span class="sl-adm-label">Активні користувачі за тиждень (з {{ m.wau.start|date:"d.m.Y" }})</span>
+        {% elif not m.recording %}
+          <span class="sl-adm-num sl-adm-na">–</span>
+          <span class="sl-adm-label">Активних користувачів за тиждень не обчислено: журнал не записує нові події.</span>
+        {% else %}
+          <span class="sl-adm-num sl-adm-na">–</span>
+          <span class="sl-adm-label">Активні користувачі за тиждень: буде доступно після 7 повних днів спостереження (з {{ m.wau.start|date:"d.m.Y" }}). Поки що активних: {{ m.wau.partial_value }}.</span>
+        {% endif %}
+      </div>
+      <div class="sl-adm-stat" data-adm="activation">
+        {% if m.activation.cohort is None %}
+          <span class="sl-adm-num sl-adm-na">–</span><span class="sl-adm-label">Активація за 7 днів не обчислена: журнал не записує нові події.</span>
+        {% elif not m.activation.cohort %}
+          <span class="sl-adm-num sl-adm-na">–</span>
+          <span class="sl-adm-label">Активація за 7 днів: недостатньо даних – немає нових користувачів із завершеним 7-денним вікном{% if m.activation.pending %} (вікно ще триває: {{ m.activation.pending }}){% endif %}.</span>
+        {% else %}
+          <span class="sl-adm-num">{{ m.activation.share_text }}</span>
+          <span class="sl-adm-label">Активація за 7 днів: {{ m.activation.activated }} з {{ m.activation.cohort }} нових користувачів отримали підібрані образи; з них через «Образи»: {{ m.activation.activated_strict }} ({{ m.activation.share_strict_text }}){% if m.activation.pending %} · вікно ще триває: {{ m.activation.pending }}{% endif %}</span>
+        {% endif %}
+      </div>
+    </div>
+    <h3 class="sl-adm-subtitle">Використання функцій</h3>
+    {% if not m.usage.active %}
+      <p class="sl-adm-empty" data-adm-empty="usage">Недостатньо даних: дій користувачів за цей час немає.</p>
+    {% else %}
+    <ul class="sl-adm-rows sl-adm-rows-compact" data-adm="usage">
+      {% for f in m.usage.functions %}<li data-function="{{ f.code }}"><span>{{ f.label }}</span><strong>{{ f.share_text }} <small>({{ f.users }} з {{ m.usage.active }})</small></strong></li>{% endfor %}
+    </ul>
+    <p class="sl-adm-note">Частка від {{ m.usage.active }} активних користувачів; функції можуть перетинатися.</p>
+    {% endif %}
+    <details class="sl-adm-hint">
+      <summary>Як рахуються показники</summary>
+      <ul>
+        <li><strong>Активні користувачі за тиждень (WAU)</strong> – кількість різних користувачів, які виконали хоча б одну дію за останні 7 календарних днів (підбір, капсула, календар, додавання речі, запис використання, оцінка, запит ШІ-зображення).</li>
+        <li><strong>Активація за 7 днів</strong> – частка нових користувачів, які отримали підібрані образи (на сторінці «Образи», у календарі або в капсулі) протягом 7 діб після реєстрації. Враховано лише тих, хто зареєструвався після початку журналу й чиє 7-денне вікно завершилося {% if m.activation.period_start %}{{ s.period_phrase }}{% else %}до сьогодні{% endif %}.</li>
+        <li><strong>Використання функцій (P<sub>f</sub>)</strong> – частка активних користувачів того самого періоду, які скористалися функцією хоча б раз.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="sl-adm-quality" aria-labelledby="adm-s-quality" data-adm-section="quality">
+  <h2 class="sl-section-title" id="adm-s-quality">{% include "icons/sparkles.svg" %}Якість рекомендацій</h2>
+  <div class="sl-adm-grid sl-adm-grid-3">
+  {% for r in m.runs %}
+    <section class="sl-card sl-adm-card" data-adm-run="{{ r.action }}" aria-label="{{ r.label }}">
+      <div class="sl-card-body">
+        <h3 class="sl-adm-subtitle sl-adm-run-title">{{ r.label }}</h3>
+        {% if not r.runs and not r.rejected %}
+          <p class="sl-adm-empty">Недостатньо даних: запусків за цей час не було.</p>
+        {% else %}
+        <ul class="sl-adm-rows sl-adm-rows-compact">
+          <li><span>Запуски</span><strong>{{ r.runs }} <small>(з образами / без образів / помилка: {{ r.success }} / {{ r.empty }} / {{ r.error }})</small></strong></li>
+          {% if r.rejected %}<li><span>Відхилено до запуску</span><strong>{{ r.rejected }}</strong></li>{% endif %}
+          <li data-metric="s"><span>Успішність підбору</span><strong>{% if r.s_text %}{{ r.s_text }} <small>({{ r.success }} з {{ r.runs }})</small>{% else %}недостатньо даних{% endif %}</strong></li>
+          {% if r.action == "capsule_run" %}
+          <li data-metric="full"><span>Усі вимоги капсули виконано</span><strong>{% if r.full_text %}{{ r.full_text }} <small>({{ r.full }} з {{ r.runs }}; частково: {{ r.partial }})</small>{% else %}недостатньо даних{% endif %}</strong></li>
+          {% endif %}
+          <li data-metric="q"><span>Повнота підбору</span><strong>{% if r.q_text %}{{ r.q_text }} <small>({{ r.q_returned }} з {{ r.q_requested }} образів)</small>{% else %}недостатньо даних{% endif %}</strong></li>
+          <li data-metric="p95"><span>Час виконання (P95)</span><strong>{% if r.p95_ms is not None %}{{ r.p95_ms }} мс <small>({{ r.p95_n }} {{ r.p95_n|uk_plural:"запуск,запуски,запусків" }})</small>{% elif r.p95_n %}недостатньо даних <small>({{ r.p95_n }} з потрібних {{ m.p95_min_n }} запусків; медіана {{ r.median_ms }} мс, макс. {{ r.max_ms }} мс)</small>{% else %}недостатньо даних{% endif %}</strong></li>
+        </ul>
+        {% endif %}
+        {% if r.action == "calendar_run" %}<p class="sl-adm-note">Одна група подій дня; час усього плану тут не вимірюється.</p>
+        {% elif r.action == "capsule_run" %}<p class="sl-adm-note">Успішна капсула має хоча б один образ; повне виконання вимог показано окремо.</p>{% endif %}
+      </div>
+    </section>
+  {% endfor %}
+  </div>
+  <details class="sl-adm-hint">
+    <summary>Як рахуються показники</summary>
+    <ul>
+      <li><strong>Успішність підбору (S)</strong> = запуски з образами / (з образами + без образів + з помилкою). Відхилені до запуску не враховуються.</li>
+      <li><strong>Повнота підбору (Q)</strong> = Σ min(отримано, запитано) / Σ запитано образів у запусках без помилки. На сторінці «Образи» й у календарі запитується 8 образів; у капсулі – задана кількість різних образів.</li>
+      <li><strong>Усі вимоги капсули виконано</strong> = запуски з повним виконанням вимог / (з образами + без образів + з помилкою).</li>
+      <li><strong>Час виконання (P95)</strong> – 95 % запусків тривали не довше за це значення (метод найближчого рангу; запуски з образами або без, зокрема перші після старту сервера). Рахується, коли запусків щонайменше {{ m.p95_min_n }}. Час прогнозу погоди не входить.</li>
+      <li>Календар рахується за викликами підбору для однієї групи подій дня.</li>
+    </ul>
+  </details>
+</section>
+{% endif %}

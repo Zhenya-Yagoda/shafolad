@@ -1,0 +1,51 @@
+﻿name;category;def_spring;def_summer;def_autumn;def_winter;def_formality_min;def_formality_max;def_warmth;clip_prompts
+Футболка;Верх;;;;;;;;t-shirt|short sleeve t-shirt|crew neck t-shirt
+Поло;Верх;;;;;;;;polo shirt|short sleeve polo shirt with collar
+Сорочка;Верх;;;;;;;;button-up shirt|collared dress shirt|long sleeve button-down shirt
+Блуза;Верх;;;;;;;;blouse|loose blouse|ruffled blouse
+Топ;Верх;;;;;;;;tank top|crop top|camisole
+Лонгслів;Верх;;;;;;;;long sleeve t-shirt|long sleeve jersey top
+Светр;Верх;;;;;;;;sweater|knit sweater|pullover sweater|chunky knit turtleneck sweater
+Кардиган;Верх;;;;;;;;button-front knit cardigan|open front cardigan
+Світшот;Верх;;;;;;;;crewneck sweatshirt|sweatshirt without hood|pullover sweatshirt
+Худі;Верх;;;;;;;;hoodie|hooded sweatshirt|zip-up hoodie
+Водолазка;Верх;;;;;;;;thin turtleneck top|jersey turtleneck top|roll neck top
+Джинси;Низ;;;;;;;;pair of jeans|pair of denim jeans
+Штани;Низ;;;;;;;;pair of trousers|pair of chinos|pair of tailored pants
+Шорти;Низ;;;;;;;;pair of shorts|pair of bermuda shorts
+Спідниця;Низ;;;;;;;;skirt|midi skirt|pleated skirt
+Легінси;Низ;;;;;;;;pair of leggings|pair of tight stretch leggings
+Сукня;Суцільний одяг;;;;;;;;dress|midi dress|maxi dress
+Комбінезон;Суцільний одяг;;;;;;;;jumpsuit|pair of overalls|romper
+Піджак;Верхній одяг;;;;;;;;blazer|suit jacket|tailored blazer
+Куртка;Верхній одяг;;;;;;;;casual zip-up jacket|denim jacket|bomber jacket|biker jacket|puffer jacket|windbreaker
+Пальто;Верхній одяг;;;;;;;;overcoat|tailored overcoat|straight-cut coat
+Жилет;Верхній одяг;;;;;;;;waistcoat|puffer vest|gilet
+Плащ;Верхній одяг;;;;;;;;trench coat|belted trench coat|raincoat
+Кросівки;Взуття;;;;;;;;pair of trainers|pair of running shoes|pair of chunky sneakers|pair of thick-soled sneakers
+Черевики;Взуття;;;;;;;;pair of ankle boots|pair of lace-up boots|pair of chelsea boots
+Туфлі;Взуття;;;;;;;;pair of high heels|pair of pumps|pair of loafers|pair of oxford shoes|pair of ballet flats
+Босоніжки;Взуття;;;;;;;;pair of heeled sandals|pair of high-heeled strappy sandals|pair of block heel sandals
+Чоботи;Взуття;;;;;;;;pair of knee-high boots|pair of tall boots
+Кеди;Взуття;;;;;;;;pair of plimsolls|pair of flat-soled sneakers|pair of canvas sneakers|pair of high-top sneakers
+Сандалі;Взуття;;;;;;;;pair of flat sandals|pair of sport sandals|pair of flat strap sandals
+Капці;Взуття;;;;;;;;pair of house slippers|pair of slippers|pair of indoor slippers
+Сумка;Аксесуари;;;;;;;;handbag|shoulder bag|backpack|tote bag
+Шарф;Аксесуари;;;;;;;;scarf|long scarf|neck scarf
+Шапка;Аксесуари;;;;;;;;beanie|baseball cap|wide-brim hat
+Ремінь;Аксесуари;;;;;;;;belt|waist belt
+Рукавички;Аксесуари;;;;;;;;pair of gloves|pair of mittens
+Окуляри;Аксесуари;;;;;;;;pair of sunglasses|pair of eyeglasses
+Труси;Білизна та панчішно-шкарпеткові вироби;;;;;;;;pair of panties|pair of briefs|boxer briefs
+Бюстгальтер;Білизна та панчішно-шкарпеткові вироби;;;;;;;;bra|bralette|push-up bra
+Шкарпетки;Білизна та панчішно-шкарпеткові вироби;;;;;;;;pair of socks|pair of ankle socks
+Колготки;Білизна та панчішно-шкарпеткові вироби;;;;;;;;pair of tights|pantyhose
+Термобілизна;Білизна та панчішно-шкарпеткові вироби;;;;;;;;thermal underwear set|thermal base layer top|long johns
+Піжама;Домашній одяг;;;;;;;;pajama set|pajamas|sleepwear set
+Халат;Домашній одяг;;;;;;;;bathrobe|dressing gown|home robe
+Купальник;Купальний одяг;;;;;;;;one-piece swimsuit|bikini|swimwear
+Сережки;Аксесуари;;;;;;;;pair of earrings|hoop earrings|stud earrings
+Намисто;Аксесуари;;;;;;;;necklace|pendant necklace|chain necklace
+Браслет;Аксесуари;;;;;;;;bracelet|bangle bracelet|beaded bracelet
+Каблучка;Аксесуари;;;;;;;;finger ring|signet ring
+Годинник;Аксесуари;;;;;;;;wristwatch|analog wrist watch|smartwatch

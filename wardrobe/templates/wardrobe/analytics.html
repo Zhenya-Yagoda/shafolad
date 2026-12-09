@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static wardrobe_analytics %}
+{% block title %}Аналітика гардероба{% endblock %}
+{% comment %}
+Аналітика гардероба (wardrobe/analytics.py): склад - поточний стан без вибулих речей; використання - за вибраним
+періодом; вартість одного використання - за всією історією; активність - поточні лічильники. Лише перегляд.
+{% endcomment %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="analytics-title">
+  <div>
+    <h1 id="analytics-title">Мій гардероб</h1>
+    <p class="sl-hero-count">Аналітика: склад, використання й вартість одного використання</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'outfits:wear_create' %}">{% include "icons/plus.svg" %}Записати використання</a>
+</section>
+{% include "wardrobe/_wardrobe_tabs.html" %}
+
+<div class="sl-analytics">
+
+{# ---------------------------------------------------------------- А. Склад #}
+<section class="sl-card sl-an-section" aria-labelledby="an-wardrobe" data-an-section="wardrobe">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="an-wardrobe">{% include "icons/hanger.svg" %}Мій гардероб</h2>
+    {% if not a.total %}
+      <p class="sl-an-empty" data-an-empty="items">У гардеробі ще немає речей. Додайте перші речі – тут з'явиться склад вашого гардероба.</p>
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'wardrobe:item_create' %}">{% include "icons/plus.svg" %}Додати річ</a>
+    {% else %}
+      <div class="sl-an-stats">
+        <div class="sl-an-stat"><span class="sl-an-num" data-an="total">{{ a.total }}</span><span class="sl-an-label">{{ a.total|uk_plural:"річ,речі,речей" }} у гардеробі</span></div>
+      </div>
+      {% if a.unavailable or a.retired %}<p class="sl-an-note">{% if a.unavailable %}З них тимчасово недоступні: {{ a.unavailable }}. {% endif %}{% if a.retired %}Речі, що вибули з гардероба ({{ a.retired }}), не враховуються.{% endif %}</p>{% endif %}
+
+      <h3 class="sl-an-subtitle">Що є в гардеробі</h3>
+      <ul class="sl-an-bars" data-an="subcategories">
+        {% for b in a.top_subcategories %}<li><span class="sl-an-bar-label">{{ b.label }}</span><span class="sl-an-bar"><span style="width: {{ b.share }}%"></span></span><span class="sl-an-bar-count">{{ b.count }}</span></li>{% endfor %}
+      </ul>
+      {% if a.other_categories %}
+      <details class="sl-an-more" data-an="other-subcategories">
+        <summary>Показати решту підкатегорій ({{ a.other_count }} {{ a.other_count|uk_plural:"річ,речі,речей" }})</summary>
+        {% for name, bars in a.other_categories %}
+          <h4 class="sl-an-group">{{ name }}</h4>
+          <ul class="sl-an-bars">{% for b in bars %}<li><span class="sl-an-bar-label">{{ b.label }}</span><span class="sl-an-bar"><span style="width: {{ b.share }}%"></span></span><span class="sl-an-bar-count">{{ b.count }}</span></li>{% endfor %}</ul>
+        {% endfor %}
+      </details>
+      {% endif %}
+
+      <h3 class="sl-an-subtitle">Основні кольори</h3>
+      <ul class="sl-an-colors" data-an="colors">
+        {% for b in a.colors %}<li><span class="sl-color-dot"{% if b.color %} data-color="{{ b.color }}"{% endif %} aria-hidden="true"></span>{{ b.label }} <strong>{{ b.count }}</strong></li>{% endfor %}
+      </ul>
+
+      <h3 class="sl-an-subtitle">Сезони</h3>
+      <ul class="sl-an-seasons" data-an="seasons">
+        {% for b in a.seasons %}<li><span class="sl-an-num">{{ b.count }}</span><span class="sl-an-label">{{ b.label }}</span></li>{% endfor %}
+      </ul>
+      <p class="sl-an-note">Одна річ може підходити для кількох сезонів, тому ці числа не додаються до загальної кількості.{% if a.no_season %} Сезон не вказано: {{ a.no_season }}.{% endif %}</p>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- Б. Використання #}
+<section class="sl-card sl-an-section" aria-labelledby="an-usage" data-an-section="usage">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title sl-an-anchor" id="an-usage">{% include "icons/calendar.svg" %}Використання речей</h2>
+    {% if not a.has_records %}
+      <p class="sl-an-empty" data-an-empty="records">Ви ще не записували використання речей. Відмічайте, що вдягли, – і тут з'явиться, які речі ви використовуєте найчастіше.</p>
+      {% if a.activity.ratings %}<p class="sl-an-note">Оцінки образів допомагають підбору, але не є записами використання.</p>{% endif %}
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'outfits:wear_create' %}">{% include "icons/plus.svg" %}Записати використання</a>
+    {% else %}
+      <nav class="sl-an-periods" aria-label="Період">
+        {% for code, label in periods %}<a href="?period={{ code }}#an-usage"{% if code == a.period %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+      <p class="sl-an-note" data-an="span">Записи використання ведуться з {{ a.first_record|date:"d.m.Y" }} · останній запис {{ a.last_record_ago }} ({{ a.last_record|date:"d.m.Y" }}).</p>
+
+      {% if not a.records %}
+        <p class="sl-an-empty" data-an-empty="period">За {% if a.period == "30" %}останні 30 днів{% else %}останні 90 днів{% endif %} записів використання немає. Останній запис – {{ a.last_record|date:"d.m.Y" }}.</p>
+        <a class="btn btn-outline-secondary btn-sm" href="?period=all#an-usage">Показати за весь час</a>
+      {% else %}
+        <div class="sl-an-stats">
+          <div class="sl-an-stat"><span class="sl-an-num" data-an="records">{{ a.records }}</span><span class="sl-an-label">{{ a.records|uk_plural:"запис,записи,записів" }} використання</span></div>
+          <div class="sl-an-stat"><span class="sl-an-num" data-an="uses">{{ a.uses }}</span><span class="sl-an-label">{{ a.uses|uk_plural:"використання,використання,використань" }} речей</span></div>
+        </div>
+        <p class="sl-an-share" data-an="share">{% if a.period == "all" %}За весь час{% else %}За останні {{ a.period }} днів{% endif %} записи використання є для <strong>{{ a.items_with_records }}</strong> з <strong>{{ a.total }}</strong> {{ a.total|uk_plural:"речі,речей,речей" }}.</p>
+        <p class="sl-an-note">Один запис може містити кілька речей; кожна річ у записі – одне використання. Відсутність запису не означає, що річ не використовувалася.{% if a.added_in_period %} З них {{ a.added_in_period }} {{ a.added_in_period|uk_plural:"річ додано,речі додано,речей додано" }} протягом цього періоду.{% endif %}{% if a.unavailable %} Тимчасово недоступні речі ({{ a.unavailable }}) теж враховано.{% endif %}</p>
+
+        <h3 class="sl-an-subtitle">Використання за категоріями</h3>
+        <ul class="sl-an-bars" data-an="by-category">
+          {% for b in a.by_category %}<li><span class="sl-an-bar-label">{{ b.label }}{% if b.note %}<small>{{ b.note }}</small>{% endif %}</span><span class="sl-an-bar"><span style="width: {{ b.share }}%"></span></span><span class="sl-an-bar-count">{{ b.count }}</span></li>{% endfor %}
+        </ul>
+
+        <h3 class="sl-an-subtitle">Найчастіше використовувані речі</h3>
+        {% if a.top_all_single %}
+          <p class="sl-an-empty" data-an-empty="top">Поки замало записів, щоб виділити найчастіше використовувані речі: за цей період кожна річ має по одному використанню.</p>
+        {% else %}
+        <ol class="sl-an-top" data-an="top">
+          {% for t in a.top_items %}
+          <li><a class="sl-an-top-row" href="{% url 'wardrobe:item_detail' t.item.pk %}">
+            <span class="sl-an-top-rank" aria-hidden="true">{{ forloop.counter }}</span>
+            <img class="sl-an-thumb" src="{% url 'wardrobe:item_photo' t.item.pk %}" alt="" width="56" height="56" loading="lazy">
+            <span class="sl-an-top-body">
+              <span class="sl-an-top-name">{{ t.item.subcategory.name }}{% if t.item.color %} <span class="sl-an-muted">({{ t.item.color.name|lower }})</span>{% endif %}{% if t.item.status == "retired" %} <span class="sl-an-tag">вибула</span>{% endif %}</span>
+              <span class="sl-an-top-facts">
+                <span>{% if a.period != "all" %}За період: <strong>{{ t.uses_period }}</strong> · усього {{ t.uses_total }}{% else %}Використань: <strong>{{ t.uses_total }}</strong>{% endif %}</span>
+                <span>Останнє: {{ t.last|date:"d.m.Y" }}</span>
+                {% if t.cpw.available %}<span>Одне використання: <strong>{{ t.cpw.value_text }} грн</strong></span>{% endif %}
+              </span>
+            </span>
+          </a></li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+      {% endif %}
+      <p class="mt-2 mb-0"><a href="{% url 'outfits:wear_list' %}">Історія використання</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- В. Вартість одного використання #}
+<section class="sl-card sl-an-section" aria-labelledby="an-cpw" data-an-section="cpw">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="an-cpw">{% include "icons/tag.svg" %}Вартість одного використання</h2>
+    <div class="sl-an-formula" data-an="cpw-formula" aria-label="Ціна речі поділити на кількість підтверджених використань дорівнює вартості одного використання">
+      <span class="sl-an-term"><span class="sl-an-term-label">Ціна речі</span>{% if a.cpw_example %}<strong>{{ a.cpw_example.1.cost_text }} грн</strong>{% endif %}</span>
+      <span class="sl-an-op" aria-hidden="true">÷</span>
+      <span class="sl-an-term"><span class="sl-an-term-label">Кількість підтверджених використань</span>{% if a.cpw_example %}<strong>{{ a.cpw_example.1.uses }}</strong>{% endif %}</span>
+      <span class="sl-an-op" aria-hidden="true">=</span>
+      <span class="sl-an-term is-result"><span class="sl-an-term-label">Вартість одного використання</span>{% if a.cpw_example %}<strong>{{ a.cpw_example.1.value_text }} грн</strong>{% endif %}</span>
+    </div>
+    {% if a.cpw_example %}
+      <p class="sl-an-note" data-an="cpw-example">Приклад для вашої речі: <a href="{% url 'wardrobe:item_detail' a.cpw_example.0.pk %}">{{ a.cpw_example.0.subcategory.name }}{% if a.cpw_example.0.color %} ({{ a.cpw_example.0.color.name|lower }}){% endif %}</a>.</p>
+    {% else %}
+      <p class="sl-an-note" data-an="cpw-example">Приклад з'явиться, коли в гардеробі буде річ із ціною й хоча б одним записом використання.</p>
+    {% endif %}
+    {% if not a.total %}
+      <p class="sl-an-empty mt-2 mb-0">Показник з'явиться, коли в гардеробі будуть речі з ціною й записами використання.</p>
+    {% elif not a.with_cost %}
+      <p class="sl-an-empty mt-2 mb-0" data-an-empty="cost">Ціну не задано для жодної речі. Додайте ціну в картці речі («Редагувати»), щоб бачити вартість одного використання.</p>
+    {% else %}
+      <p class="mt-2 mb-0" data-an="cpw-coverage">Ціну задано для <strong>{{ a.with_cost }}</strong> з {{ a.total }} {{ a.total|uk_plural:"речі,речей,речей" }}; показник обчислено для <strong>{{ a.cpw_available }}</strong>. Значення є в картці кожної речі{% if a.has_records %} і в переліку найчастіше використовуваних{% endif %}.</p>
+    {% endif %}
+    <p class="sl-an-note mb-0">Розрахунок базується лише на записах використання, внесених у систему, і не відображає всіх витрат за час носіння речі.</p>
+  </div>
+</section>
+
+{# ---------------------------------------------------------------- Г. Активність і персоналізація #}
+<section class="sl-card sl-card-latte sl-an-section" aria-labelledby="an-activity" data-an-section="activity">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="an-activity">{% include "icons/star.svg" %}Моя активність і персоналізація</h2>
+    <ul class="sl-an-activity">
+      <li><a href="{% url 'outfits:rating_list' %}"><span class="sl-an-num" data-an="ratings">{{ a.activity.ratings }}</span><span class="sl-an-label">{{ a.activity.ratings|uk_plural:"оцінка образу,оцінки образів,оцінок образів" }}</span></a></li>
+      <li><a href="{% url 'planner:calendar_period' %}"><span class="sl-an-num" data-an="plans">{{ a.activity.plans }}</span><span class="sl-an-label">{{ a.activity.plans|uk_plural:"запланований образ,заплановані образи,запланованих образів" }} (сьогодні й далі)</span></a></li>
+      <li><a href="{% url 'capsules:list' %}"><span class="sl-an-num" data-an="capsules">{{ a.activity.capsules }}</span><span class="sl-an-label">{{ a.activity.capsules|uk_plural:"збережена капсула,збережені капсули,збережених капсул" }}</span></a></li>
+      {% if a.genai_enabled or a.activity.images %}<li>{% if a.genai_enabled %}<a href="{% url 'outfit_genai:gallery' %}">{% endif %}<span class="sl-an-num" data-an="images">{{ a.activity.images }}</span><span class="sl-an-label">{{ a.activity.images|uk_plural:"ШІ-зображення,ШІ-зображення,ШІ-зображень" }}</span>{% if a.genai_enabled %}</a>{% endif %}</li>{% endif %}
+    </ul>
+    <p class="sl-an-note">Заплановані образи – поточні підтверджені плани календаря; скасовані й замінені плани не враховуються.</p>
+    <p class="mb-0" data-an="personalization">{{ a.personalization }}</p>
+  </div>
+</section>
+
+</div>
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'shafolad/css/analytics.css' %}?v=2">{% endblock %}

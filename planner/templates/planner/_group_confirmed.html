@@ -1,0 +1,24 @@
+{% comment %}
+Підтверджена група на сторінці плану (pv - PlanView, uid - ідентифікатор групи у формі). Стан «підтверджено» -
+збережений вибір; до групового збереження він не потрапляє. Заміна - окремою дією з явною згодою.
+{% endcomment %}
+<div class="sl-group-state is-confirmed" data-group-confirmed data-plan="{{ pv.plan.pk }}" data-state="{{ pv.state }}">
+  <p class="small mb-1"><span class="sl-choice-badge is-confirmed">{% include "icons/circle-check.svg" %}Підтверджено й збережено</span>
+    {% if pv.state != "ok" %}{% include "planner/_plan_state.html" %}{% endif %}
+    <span class="text-muted">{% if pv.plan.source == "recommended" %}рекомендований образ{% else %}альтернатива {{ pv.plan.shown_position|add:"-1" }}{% endif %}</span></p>
+  {% include "planner/_plan_thumbs.html" %}
+  <div class="sl-group-actions">
+    {% if day >= today %}<button type="button" class="btn btn-sm btn-outline-secondary" data-replace-open="{% url 'planner:calendar_day_fragment' day|date:'Y-m-d' %}?replace={{ pv.plan.slot|urlencode }}">{% include "icons/refresh.svg" %}Замінити образ</button>{% endif %}
+    {% if genai_enabled and pv.board_ok %}{% include "planner/_plan_genai_button.html" %}{% endif %}
+    <a class="btn btn-sm btn-link" href="{% url 'planner:calendar_day' day|date:'Y-m-d' %}">Переглянути день</a>
+    {% comment %}Без скрипта - окрема сторінка підтвердження; зі скриптом - підтвердження й скасування на місці.{% endcomment %}
+    <a class="btn btn-sm btn-link" href="{% url 'planner:calendar_plan_cancel' pv.plan.pk %}{% if request.session.planner_last_plan %}?next={{ request.session.planner_last_plan|urlencode }}{% endif %}" data-cancel-open="{% url 'planner:calendar_plan_cancel' pv.plan.pk %}">Скасувати підтвердження</a>
+  </div>
+  <div class="sl-cancel-box" data-cancel-box hidden>
+    <p class="small mb-1"><strong>Скасувати підтвердження цього образу?</strong> Події, речі, записи носіння й інші підтверджені образи не зміняться; невибрані варіанти інших груп лишаться на сторінці.</p>
+    <div class="sl-group-actions"><button type="button" class="btn btn-sm btn-danger" data-cancel-confirm>{% include "icons/trash.svg" %}Так, скасувати</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-cancel-close>Залишити</button></div>
+    <p class="small mb-0" data-cancel-status role="status" aria-live="polite"></p>
+  </div>
+  <div data-replace-box></div>
+</div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Видалення предмета{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:520px">
+  <div class="sl-card"><div class="sl-card-body">
+    <div class="d-flex gap-3 align-items-start mb-3">
+      <img class="sl-current-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="">
+      <div>
+        <h1 class="h5 mb-1">Видалити «{{ item.subcategory.name }}» остаточно?</h1>
+        <p class="text-muted mb-0">Запис і фотографію буде видалено без можливості відновлення.</p>
+      </div>
+    </div>
+    <div class="alert alert-info mb-3">{% include "icons/info-circle.svg" %}<span>Якщо річ просто більше не використовується, краще змінити її статус на «вибув з гардеробу».</span></div>
+    <form method="post" class="sl-sticky-actions">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">{% include "icons/trash.svg" %}Видалити остаточно</button>
+      <a class="btn btn-outline-secondary" href="{% url 'wardrobe:item_detail' item.pk %}">Скасувати</a>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ item.subcategory.name }}{% endblock %}
+{% block content %}
+<a class="sl-back" href="{{ back_url }}">{% include "icons/arrow-left.svg" %}До гардероба</a>
+<div class="row g-3 g-lg-4">
+  <div class="col-md-6 col-lg-5">
+    <img class="sl-detail-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="{{ item.subcategory.name }}, {{ item.color.name|lower }}">
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      {% if item.processed_image %}
+        <form method="post" action="{% url 'wardrobe:item_background_reset' item.pk %}">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary" type="submit">{% include "icons/refresh.svg" %}Повернути початкове фото</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'wardrobe:item_background_preview' item.pk %}" data-busy-form>{% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary" type="submit">{% include "icons/sparkles.svg" %}{% if item.processed_image %}Видалити фон заново{% else %}Видалити фон{% endif %}</button>
+      </form>
+    </div>
+    {% if item.processed_image %}
+      <details class="sl-before-after mt-2">
+        <summary>Показати початкове фото</summary>
+        <img class="sl-detail-photo mt-2" src="{% url 'wardrobe:item_photo' item.pk %}?v=original" alt="Початкове фото предмета" loading="lazy">
+      </details>
+    {% endif %}
+  </div>
+  <div class="col-md-6 col-lg-7">
+    <div class="sl-card"><div class="sl-card-body">
+      <h1 class="h3 mb-1">{{ item.subcategory.name }}</h1>
+      <span class="sl-status sl-status-{{ item.status }} mb-3">{{ item.get_status_display }}</span>
+      {% if item.is_imported %}<p class="small text-muted">Річ додано імпортом. Непідтверджені характеристики можна уточнити в «Редагувати».</p>{% endif %}
+      <dl class="sl-props">
+        <div><dt>Категорія</dt><dd>{{ item.category.name }}</dd></div>
+        {% if attributes %}
+          <div><dt>Основний колір</dt><dd>{% if item.color %}<span class="sl-color-dot" data-color="{{ item.color.name }}" aria-hidden="true"></span> {{ item.color.name }}{% if attributes.color.source_label %} <span class="sl-attr-source">({{ attributes.color.source_label }})</span>{% endif %}{% else %}<span class="sl-attr-source">не визначено</span>{% endif %}</dd></div>
+          <div><dt>Сезони</dt><dd>{{ attributes.seasons.value }}{% if attributes.seasons.source_label %} <span class="sl-attr-source">({{ attributes.seasons.source_label }})</span>{% endif %}</dd></div>
+          <div><dt>Рівень формальності</dt><dd>{{ attributes.formality.value }}{% if attributes.formality.source_label %} <span class="sl-attr-source">({{ attributes.formality.source_label }})</span>{% endif %}</dd></div>
+          <div><dt>Рівень утеплення</dt><dd>{{ attributes.warmth.value }}{% if attributes.warmth.source_label %} <span class="sl-attr-source">({{ attributes.warmth.source_label }})</span>{% endif %}</dd></div>
+        {% else %}
+          <div><dt>Основний колір</dt><dd>{% if item.color %}{{ item.color.name }}{% else %}не визначено{% endif %}</dd></div>
+          <div><dt>Сезони</dt><dd>{{ item.season_names|join:", "|default:"не визначено" }}</dd></div>
+          <div><dt>Рівень формальності</dt><dd>{% if item.formality_min %}{{ item.get_formality_min_display }} – {{ item.get_formality_max_display }}{% else %}не визначено{% endif %}</dd></div>
+          <div><dt>Рівень утеплення</dt><dd>{% if item.warmth %}{{ item.get_warmth_display }}{% else %}не визначено{% endif %}</dd></div>
+        {% endif %}
+        {% if usage %}<div><dt>Використано разів</dt><dd>{{ usage.count }}</dd></div>
+        <div><dt>Останнє використання</dt><dd>{% if usage.last %}{{ usage.last|date:"d.m.Y" }}{% else %}ще не використовувалась{% endif %}</dd></div>{% endif %}
+        <div><dt>Вартість</dt><dd>{% if item.cost is not None %}{{ cost_text }} грн{% else %}не задано{% endif %}</dd></div>
+        {% if cpw %}<div data-cpw><dt>Вартість одного використання</dt><dd>{% if cpw.available %}<strong>{{ cpw.value_text }} грн</strong>
+          <span class="sl-attr-source d-block">Ціна речі: {{ cpw.cost_text }} грн · Зафіксовано використань: {{ cpw.uses }}. Розраховано за всією історією записів.</span>{% else %}<span class="sl-attr-source">недоступна: {{ cpw.reason }}</span>{% endif %}</dd></div>{% endif %}
+        <div><dt>Дата додавання</dt><dd>{{ item.added_at|date:"d.m.Y" }}</dd></div>
+      </dl>
+      <div class="sl-actions mt-3">
+        <a class="btn btn-primary" href="{% url 'wardrobe:item_edit' item.pk %}">{% include "icons/pencil.svg" %}Редагувати</a>
+        <a class="btn btn-outline-danger" href="{% url 'wardrobe:item_delete' item.pk %}">{% include "icons/trash.svg" %}Видалити</a>
+      </div>
+    </div></div>
+
+    <form method="post" action="{% url 'wardrobe:item_change_status' item.pk %}" class="sl-card sl-card-latte mt-3">
+      <div class="sl-card-body">
+        {% csrf_token %}
+        <label class="sl-section-title mb-2" for="{{ status_form.status.id_for_label }}">{% include "icons/tag.svg" %}Змінити статус</label>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          {{ status_form.status }}
+          <button class="btn btn-outline-primary flex-shrink-0" type="submit">Зберегти статус</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мої ШІ-зображення{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="genai-gallery-title">
+  <div><h1 id="genai-gallery-title">Мої ШІ-зображення</h1><p class="sl-hero-count">Зображень: {{ rows|length }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'outfits:recommendations' %}">{% include "icons/sparkles.svg" %}До підбору образів</a>
+</section>
+<p class="small text-muted">Зображення образів на манекені, створені штучним інтелектом Google Gemini. Деталі речей можуть трохи відрізнятися від оригіналу.</p>
+{% if not rows %}
+  <section class="sl-empty"><div class="sl-empty-icon">{% include "icons/sparkles.svg" %}</div>
+    <h2>Зображень ще немає</h2><p>Створіть зображення кнопкою «ШІ-візуалізація» на картці образу.</p></section>
+{% else %}
+<div class="sl-genai-gallery">
+  {% for row in rows %}
+  <article class="sl-card" aria-labelledby="genai-row-{{ row.pk }}"><div class="sl-card-body">
+    <a href="{% url 'outfit_genai:image' row.pk %}" target="_blank" rel="noopener">
+      <img class="sl-genai-image" src="{% url 'outfit_genai:image' row.pk %}" alt="Зображення образу на манекені від {{ row.finished_at|date:'d.m.Y' }}" loading="lazy"></a>
+    <h2 class="h6 mt-2 mb-1" id="genai-row-{{ row.pk }}">{{ row.finished_at|date:"d.m.Y H:i" }}</h2>
+    {% if row.lines %}
+    <ul class="small mb-2 ps-3">
+      {% for line in row.lines %}<li>{% if line.exists %}<a href="{% url 'wardrobe:item_detail' line.pk %}">{{ line.subcategory }}</a>{% else %}{{ line.subcategory }}{% endif %}{% if line.color %} ({{ line.color|lower }}){% endif %} · {{ line.role_label }}{% if not line.exists %} · <span class="text-muted">річ видалено з гардероба</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% else %}<p class="small text-muted mb-2">Склад образу не збережено (зображення створено до оновлення).</p>{% endif %}
+    <form method="post" action="{% url 'outfit_genai:delete' row.pk %}" data-confirm="Видалити це зображення? Щоб побачити цей образ знову, знадобиться новий запит, який зарахується до денного ліміту.">
+      {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">{% include "icons/trash.svg" %}Видалити</button>
+    </form>
+  </div></article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'outfits/strategies.css' %}?v=8">
+<script src="{% static 'outfits/ratings.js' %}?v=2" defer></script>{% endblock %}

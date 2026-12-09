@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static wardrobe_analytics %}
+{% block title %}Облікові записи{% endblock %}
+{% comment %}
+Перелік облікових записів ролі «користувач» - email, дата реєстрації й статус (ідентифікатор - в адресах дій
+і атрибутах розмітки).
+Зміна статусу - через сторінку підтвердження (POST із CSRF). Адміністратори в переліку не показуються.
+{% endcomment %}
+{% block content %}
+<section class="sl-hero sl-adm-hero" aria-labelledby="adm-accounts-title">
+  <div>
+    <h1 id="adm-accounts-title">Облікові записи</h1>
+    <p class="sl-hero-count">{{ total_users }} {{ total_users|uk_plural:"обліковий запис,облікові записи,облікових записів" }} ролі «користувач»</p>
+  </div>
+</section>
+
+<section class="sl-card sl-adm-card" aria-label="Пошук і фільтр">
+  <div class="sl-card-body">
+    <form method="get" action="{% url 'administration:accounts' %}" class="sl-adm-search" role="search">
+      <label class="form-label" for="adm-q">Пошук за email</label>
+      <div class="sl-adm-search-row">
+        <input class="form-control" type="search" id="adm-q" name="q" value="{{ q }}" maxlength="254" autocomplete="off" placeholder="наприклад, olena@">
+        {% if status != "all" %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <button class="btn btn-primary" type="submit">Знайти</button>
+        {% if q %}<a class="btn btn-outline-secondary" href="{{ reset_url }}">Скинути</a>{% endif %}
+      </div>
+    </form>
+    <nav class="sl-adm-pills" aria-label="Статус облікового запису">
+      {% for f in filters %}<a href="{{ f.url }}" data-adm-filter="{{ f.key }}" {% if f.current %}aria-current="true"{% endif %}>{{ f.label }} <span class="sl-adm-pill-count">{{ f.count }}</span></a>{% endfor %}
+    </nav>
+  </div>
+</section>
+
+{% if page_obj.paginator.count %}
+<section class="sl-card sl-adm-card" aria-label="Перелік облікових записів">
+  <div class="sl-adm-table" role="table" aria-label="Облікові записи">
+    <div class="sl-adm-tr sl-adm-th" role="row">
+      <span role="columnheader">Електронна пошта</span><span role="columnheader">Дата реєстрації</span><span role="columnheader">Статус</span><span role="columnheader"><span class="visually-hidden">Дія</span></span>
+    </div>
+    {% for r in page_obj %}
+    <div class="sl-adm-tr" role="row" data-adm-account="{{ r.pk }}">
+      <span role="cell" class="sl-adm-email">{{ r.email }}</span>
+      <span role="cell" class="sl-adm-date"><span class="sl-adm-cell-label">Зареєстровано </span>{{ r.date_joined|date:"d.m.Y" }}</span>
+      <span role="cell">{% if r.is_active %}<span class="sl-status sl-status-available">Активний</span>{% else %}<span class="sl-status sl-adm-status-blocked">Заблокований</span>{% endif %}</span>
+      <span role="cell" class="sl-adm-action">
+        {% if r.is_active %}
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'administration:account_status' r.pk %}?action=block{% if back_query %}&amp;{{ back_query }}{% endif %}">{% include "icons/lock.svg" %}Заблокувати</a>
+        {% else %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'administration:account_status' r.pk %}?action=restore{% if back_query %}&amp;{{ back_query }}{% endif %}">{% include "icons/key.svg" %}Відновити доступ</a>
+        {% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% if page_obj.has_other_pages %}
+  <nav class="sl-adm-pager" aria-label="Сторінки переліку">
+    {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Попередні</a>{% endif %}
+    <span>Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+    {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Наступні</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% else %}
+<div class="sl-empty" data-adm-empty>
+  <div class="sl-empty-icon">{% include "icons/users.svg" %}</div>
+  {% if q %}
+    <h2 class="h5">Нічого не знайдено</h2>
+    <p>Немає облікових записів{% if status != "all" %} зі статусом «{{ status_word }}»{% endif %}, email яких містить «{{ q }}».</p>
+    <a class="btn btn-outline-primary" href="{{ reset_url }}">Скинути пошук</a>
+  {% elif status != "all" %}
+    <h2 class="h5">Немає облікових записів у цьому фільтрі</h2>
+    <p>Облікових записів зі статусом «{{ status_word }}» немає.</p>
+  {% else %}
+    <h2 class="h5">Облікових записів ще немає</h2>
+    <p>Тут з'являться облікові записи ролі «користувач» після реєстрації.</p>
+  {% endif %}
+</div>
+{% endif %}
+<p class="sl-adm-note">Блокування не видаляє дані: гардероб, образи, капсули, календар і оцінки зберігаються, доступ можна відновити. Облікові записи адміністраторів тут не показуються й не змінюються.</p>
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'administration/admin.css' %}?v=6">{% endblock %}

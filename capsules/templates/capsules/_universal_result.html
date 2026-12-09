@@ -1,0 +1,142 @@
+{# Результат капсули: спільний для сторінки формування й перегляду збереженої капсули. #}
+{# can_exclude - кнопки «Вилучити» й панель повторного формування (лише на сторінці формування). #}
+{% load capsule_text %}
+<div class="sl-card sl-card-latte sl-run-summary mb-3"><div class="sl-card-body py-3">
+  <ul class="sl-capsule-metrics list-unstyled mb-0" data-capsule-metrics>
+    <li><span class="text-muted">Речей:</span> <strong>{{ result.total_items }}</strong>{% if result.accessories %} <span class="small text-muted">(з них аксесуарів: {{ result.accessories|length }})</span>{% endif %}</li>
+    <li><span class="text-muted">Різних образів:</span> <strong>{{ result.selected }}</strong></li>
+    <li><span class="text-muted">Комплектів:</span> <strong>{{ result.outfits|kits_count }}</strong></li>
+  </ul>
+  <div class="mt-2" role="status">
+    {% if result.fully_covered %}
+      <span class="text-success fw-semibold">{% include "icons/circle-check.svg" %}Усі вимоги виконано.</span>
+    {% else %}
+      <span class="text-danger fw-semibold">{% include "icons/alert-circle.svg" %}Виконано не всі вимоги</span>
+      <span class="small">- див. позначки ✗ нижче.</span>
+    {% endif %}
+  </div>
+  {% for w in result.warnings %}<p class="small text-danger mb-0 mt-2">{% include "icons/alert-circle.svg" %}{{ w }}</p>{% endfor %}
+  {% if result.universality.bases is not None and result.universality.bases %}
+  <details class="small mt-2" data-capsule-combinations><summary>Подробиці</summary>
+    <p class="mb-0 mt-1">Загалом із цих речей можна скласти поєднань верху й низу – {{ result.universality.bases }}, повних комплектів – {{ result.universality.full_outfits }}. Вище показано лише підібрані комплекти.</p>
+  </details>
+  {% endif %}
+  <p class="small text-muted mb-0 mt-1">{{ result.weather_note }}</p>
+</div></div>
+
+<section class="sl-card mb-3" aria-labelledby="capsule-requirements-title"><div class="sl-card-body">
+  <h2 class="h6 mb-2" id="capsule-requirements-title">Виконання вимог</h2>
+  <div class="sl-req-grid">
+  {% for title, rows in result.sections %}
+    <div>
+      <h3 class="small text-muted text-uppercase mb-1">{{ title }}</h3>
+      <ul class="list-unstyled mb-2 small">
+        {% for r in rows %}
+        <li class="sl-req {% if r.ok %}text-success{% else %}text-danger{% endif %}">
+          <span aria-hidden="true">{% if r.ok %}✓{% else %}✗{% endif %}</span>
+          <span class="text-body">{{ r.label }}:</span>
+          <strong>{{ r.achieved }} з {{ r.required }}</strong><span class="visually-hidden">&nbsp;({% if r.ok %}виконано{% else %}не виконано{% endif %})</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  </div>
+</div></section>
+
+<h2 class="h5 mb-2">Що взяти</h2>
+{% if can_exclude %}<p class="small text-muted mb-2" data-exclude-hint>Хочете інший варіант? Вилучіть одну або кілька речей і сформуйте капсулу знову.</p>{% endif %}
+<div class="sl-card mb-3"><div class="sl-card-body"><ul class="sl-outfit-items sl-capsule-items list-unstyled mb-0">
+  {% for item, part in result.items %}
+  <li data-exclude-item="{{ item.pk }}">
+    <div class="sl-outfit-item">
+      <a href="{% url 'wardrobe:item_detail' item.pk %}"><img class="sl-item-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="{{ item.subcategory.name }}" loading="lazy"></a>
+      <span class="sl-outfit-caption">
+        <strong>{{ item.subcategory.name }}</strong>
+        <span>{% if item.color %}{{ item.color.name }}{% else %}колір не визначено{% endif %}</span>
+        <span class="sl-outfit-note">{% if part.bases %}{{ part.bases|uk_in:"образі,образах" }} · {% endif %}{{ part.outfits|uk_in:"комплекті,комплектах" }}</span>
+        {% if item.status != "available" %}<span class="sl-status">{{ item.get_status_display }}</span>{% endif %}
+        {% if can_exclude %}<button type="button" class="btn btn-sm btn-link p-0 text-start" data-exclude="{{ item.pk }}" aria-pressed="false">Вилучити</button>{% endif %}
+      </span>
+    </div>
+  </li>
+  {% endfor %}
+  {% for item in result.accessories %}
+  <li data-exclude-item="{{ item.pk }}">
+    <div class="sl-outfit-item">
+      <a href="{% url 'wardrobe:item_detail' item.pk %}"><img class="sl-item-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="{{ item.subcategory.name }}" loading="lazy"></a>
+      <span class="sl-outfit-caption">
+        <strong>{{ item.subcategory.name }}</strong>
+        <span>{% if item.color %}{{ item.color.name }}{% else %}колір не визначено{% endif %}</span>
+        <span class="sl-outfit-note">обов'язковий аксесуар</span>
+        {% if item.status != "available" %}<span class="sl-status">{{ item.get_status_display }}</span>{% endif %}
+        {% if can_exclude %}<button type="button" class="btn btn-sm btn-link p-0 text-start" data-exclude="{{ item.pk }}" aria-pressed="false">Вилучити</button>{% endif %}
+      </span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+</div></div>
+{% if can_exclude %}
+<div class="sl-exclude-bar" data-exclude-bar hidden role="region" aria-label="Вилучені речі">
+  <span data-exclude-count aria-live="polite"></span>
+  <span class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-sm btn-primary" data-exclude-apply>{% include "icons/refresh.svg" %}Сформувати знову</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-exclude-cancel>Скасувати</button>
+  </span>
+</div>
+{% endif %}
+
+<h2 class="h5 mb-1">Основні образи</h2>
+<p class="small text-muted mb-2">Для кожного образу можуть бути різні комплекти залежно від погоди та події. Якщо в образу кілька комплектів, вибирайте той, що підходить до погоди й події дня.</p>
+{% with shared=result.shared %}{% if shared %}
+<p class="small mb-2"><span class="text-muted">У всіх комплектах:</span> {% for it in shared %}{{ it.subcategory.name }}{% if it.color %} ({{ it.color.name|lower }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}{% endwith %}
+<div class="sl-base-list">
+{% for o in result.outfits %}
+<section class="sl-card mb-3" aria-labelledby="capsule-base-{{ o.number }}"><div class="sl-card-body">
+  <h3 class="sl-base-title mb-1" id="capsule-base-{{ o.number }}">Образ {{ o.number }}. {% for it in o.base %}{{ it.subcategory.name }}{% if it.color %} ({{ it.color.name|lower }}){% endif %}{% if not forloop.last %} + {% endif %}{% endfor %} <span class="text-muted fw-normal">· {{ o.variants|length|uk_plural:"комплект,комплекти,комплектів" }}</span></h3>
+  {% if not o.summary and o.groups %}<p class="small mb-1"><span class="text-muted">Закриває вимоги:</span> {{ o.groups|join:"; " }}</p>{% endif %}
+  {% if o.missing_conditions %}<p class="small text-muted mb-2">Не підходить для: {{ o.missing_conditions|join:"; " }}</p>{% endif %}
+  <div class="sl-kit-grid sl-kits-{% if o.variants|length >= 5 %}many{% else %}{{ o.variants|length }}{% endif %} mt-2">
+    {% for v in o.variants %}
+    <article class="sl-kit" aria-labelledby="capsule-variant-{{ v.rank }}">
+      <div class="sl-kit-head">
+        <h4 class="h6 mb-0" id="capsule-variant-{{ v.rank }}">Комплект {{ forloop.counter }}{% if v.lines|length == 1 %} · {{ v.lines.0.who }}{% elif not v.lines %} · {{ v.contexts|join:"; " }}{% endif %}</h4>
+        {% if v.lines|length == 1 %}{% if v.lines.0.weather %}<p class="small mb-0 mt-1">{{ v.lines.0.weather }}</p>{% endif %}
+        {% else %}{% for line in v.lines %}<p class="small mb-0 mt-1"><strong>{{ line.who }}</strong>{% if line.weather %} · {{ line.weather }}{% endif %}</p>{% endfor %}{% endif %}
+        {% if v.details and v.contexts %}<details class="small mt-1"><summary>Умови докладно</summary><ul class="mb-0 ps-3">{% for c in v.contexts %}<li>{{ c }}</li>{% endfor %}</ul></details>{% endif %}
+      </div>
+      <ul class="sl-outfit-items sl-variant-items list-unstyled">
+        {% for part in v.outfit.items %}
+        <li>
+          <a href="{% url 'wardrobe:item_detail' part.item.pk %}" class="sl-outfit-item">
+            <img class="sl-item-photo" src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="{{ part.item.subcategory.name }}" loading="lazy">
+            <span class="sl-outfit-caption">
+              <strong>{{ part.item.subcategory.name }}</strong>
+              <span>{% if part.item.color %}{{ part.item.color.name }}{% else %}колір не визначено{% endif %}</span>
+              {% if part.role == "accessory" %}<span class="sl-outfit-note">аксесуар</span>{% elif part.removable %}<span class="sl-outfit-note">знімний шар</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if not v.complete %}<div class="alert alert-error small mb-2" role="status">{% include "icons/alert-circle.svg" %}<div>Для цього комплекту бракує аксесуара: {{ v.missing|join:", "|lower }}.</div></div>{% endif %}
+      {% if visualization_enabled %}
+        <div class="sl-outfit-actions">{% with outfit=v.outfit result=v.result %}{% include "outfit_visualization/_button.html" %}{% endwith %}</div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% empty %}
+<div class="sl-card mb-3"><div class="sl-card-body"><p class="mb-0">Жодного допустимого образу не знайдено. Змініть погоду, ситуації або поверніть вилучені речі.</p></div></div>
+{% endfor %}
+</div>
+
+{% if result.notes %}
+<section class="sl-card mb-3" aria-labelledby="capsule-notes-title"><div class="sl-card-body">
+  <h2 class="h6 mb-2" id="capsule-notes-title">Зверніть увагу</h2>
+  <ul class="small mb-0">{% for n in result.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</div></section>
+{% endif %}

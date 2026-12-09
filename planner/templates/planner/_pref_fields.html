@@ -1,0 +1,20 @@
+{% comment %}
+Поля побажання до образу групи g (спільні для сторінки дня й сторінки «План на вибрані дні»): тип основи або
+конкретна річ. Конкретна річ має пріоритет над типом основи (planner.views._preferences). lazy - перелік речей
+підставляє скрипт з одного шаблону сторінки (#planner-pref-items), щоб не повторювати його в кожній групі.
+{% endcomment %}
+      <div class="col-12 col-md-4">
+        <label class="form-label small" for="pref-base-{{ g.uid }}{{ id_suffix }}">Основа образу</label>
+        <select class="form-select form-select-sm" id="pref-base-{{ g.uid }}{{ id_suffix }}" name="pref_base_{{ g.key }}" data-pref-base>
+          <option value="">будь-яка</option>
+          <option value="dress"{% if g.pref.base == "dress" %} selected{% endif %}>лише сукня чи комбінезон</option>
+          <option value="separates"{% if g.pref.base == "separates" %} selected{% endif %}>лише верх і низ</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-5">
+        <label class="form-label small" for="pref-item-{{ g.uid }}{{ id_suffix }}">Або конкретна річ</label>
+        <select class="form-select form-select-sm" id="pref-item-{{ g.uid }}{{ id_suffix }}" name="pref_item_{{ g.key }}"{% if lazy %} data-pref-items data-selected="{{ g.pref.item }}"{% endif %}>
+          <option value="">без конкретної речі</option>
+          {% if not lazy %}{% include "planner/_pref_item_options.html" %}{% endif %}
+        </select>
+      </div>

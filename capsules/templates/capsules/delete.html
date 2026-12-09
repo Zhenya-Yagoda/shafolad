@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Видалити капсулу{% endblock %}
+{% block content %}
+<div class="sl-card"><div class="sl-card-body">
+  <h1 class="h5">Видалити капсулу «{{ saved.title }}»?</h1>
+  <p>Капсулу буде видалено разом з її образами. Речі залишаться у вашому гардеробі.</p>
+  <form method="post" class="d-flex gap-2">{% csrf_token %}
+    <button type="submit" class="btn btn-danger">{% include "icons/trash.svg" %}Видалити</button>
+    <a class="btn btn-outline-secondary" href="{{ saved.get_absolute_url }}">Скасувати</a>
+  </form>
+</div></div>
+{% endblock %}

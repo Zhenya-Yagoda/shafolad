@@ -1,0 +1,87 @@
+/* Сторінки капсул: форма, результат (вимоги, «Що взяти», образи й комплекти), «Мої капсули» й оцінки.
+   Компактна сітка вимог. */
+.sl-req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .25rem 1.5rem; }
+.sl-req { padding-left: 1.3em; text-indent: -1.3em; margin-bottom: .2rem; }
+.sl-req > span[aria-hidden="true"] { display: inline-block; width: 1.3em; text-indent: 0; font-weight: 700; }
+.sl-req strong { white-space: nowrap; }
+/* «Що взяти»: компактніша сітка, ніж у картці образу (на телефоні - дві колонки). */
+.sl-capsule-items { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+/* Комплекти в картці основи: менші фото, щоб довгий список образів читався швидше. */
+.sl-variant-items { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+/* Образи: кожен на всю ширину; комплекти - стовпцями однакової ширини (3 / 2 / 1 залежно від екрана). */
+.sl-base-title { font-size: 1.05rem; font-weight: 700; padding-left: .6rem; border-left: 4px solid var(--sl-cappuccino); }
+/* Ширина комплекту залежить від їх кількості в образі: 1 - на всю ширину, 2 - навпіл, 3 - по третині,
+   4 - 2 + 2, 5 і більше - по 3 в рядку. Планшет - не більше 2 в рядку, телефон - 1. */
+.sl-kit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.sl-kit-grid.sl-kits-1 { grid-template-columns: 1fr; }
+.sl-kit-grid.sl-kits-2, .sl-kit-grid.sl-kits-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1099.98px) { .sl-kit-grid:not(.sl-kits-1) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) { .sl-kit-grid, .sl-kit-grid:not(.sl-kits-1) { grid-template-columns: 1fr; } }
+.sl-kit { border: 1px solid var(--sl-border); border-radius: var(--sl-radius-card); padding: .75rem; background: var(--sl-surface); }
+.sl-kit-head { background: var(--sl-latte); border-radius: var(--sl-radius-btn); padding: .5rem .75rem; margin-bottom: .75rem; }
+.sl-kit-head details summary { cursor: pointer; }
+/* Підсумок результату: три показники в рядок. */
+.sl-capsule-metrics { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+/* «Мої капсули»: стрічка мініатюр речей (до THUMBS у views.py) і позначка «+N». */
+.sl-capsule-thumbs { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .5rem; }
+.sl-capsule-thumb { display: block; width: 40px; height: 40px; border-radius: .375rem; object-fit: contain;
+  background-color: #fff; border: 1px solid rgba(0, 0, 0, .08); }
+.sl-capsule-thumb.is-missing { background-color: #f1ede8; }
+.sl-capsule-more { display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #6c757d;
+  background-color: #f1ede8; }
+/* «Як працюють капсули?»: бежевий блок зі звичайним розміром тексту. */
+.sl-help .sl-params-summary { padding: 1rem 1.25rem; }
+.sl-help-body { padding: 0 1.25rem 1.25rem; }
+.sl-help-body p { margin-bottom: .6rem; line-height: 1.55; }
+/* Вилучення речей: позначені речі бліднуть, панель дій закріплена внизу екрана. */
+[data-exclude-item].is-excluded .sl-item-photo { opacity: .35; }
+[data-exclude-item].is-excluded strong { text-decoration: line-through; }
+.sl-exclude-bar { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding: .75rem 1rem;
+  background: var(--sl-latte); border: 1px solid var(--sl-border); border-radius: var(--sl-radius-card);
+  box-shadow: var(--sl-shadow); font-weight: 600; }
+.sl-exclude-bar[hidden] { display: none; }
+/* «Мої капсули»: одна капсула - один рядок, кнопки праворуч (на телефоні - під мініатюрами). */
+.sl-capsule-sort { display: flex; align-items: center; gap: .5rem; }
+.sl-capsule-sort .form-select { width: auto; }
+.sl-capsule-rows { display: flex; flex-direction: column; gap: .75rem; }
+.sl-capsule-row .sl-card-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.sl-capsule-row-main { flex: 1 1 22rem; min-width: 0; }
+.sl-capsule-row-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Форма: тонка лінія між розділами, однакові рамки режимів погоди, рівна сітка аксесуарів. */
+/* лінія над заголовком розділу (рамку fieldset браузер перериває легендою, тому лінія - на самій легенді) */
+[data-capsule-v3-form] fieldset + fieldset > legend { width: 100%; border-top: 1px solid rgba(139, 107, 92, .28);
+  padding-top: 1rem; }
+.sl-weather-panel { border: 1px solid var(--sl-border); border-radius: var(--sl-radius-btn); padding: .75rem 1rem;
+  margin-top: .5rem; background: var(--sl-surface); }
+.sl-weather-panel[hidden] { display: none; }
+.sl-manual-table { margin-bottom: .5rem; --bs-table-bg: transparent; }
+.sl-manual-table thead th { background: transparent; font-weight: 600; color: var(--sl-text-muted); }
+.sl-acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .25rem 1rem; }
+.sl-acc-grid .form-check { margin: 0; }
+/* Вилучені речі над результатом. */
+.sl-excluded-note { background: var(--sl-latte); border-radius: var(--sl-radius-btn); padding: .5rem .75rem; }
+
+/* Оцінка капсули: шість шкал 1-5 у компактній сітці. */
+.sl-crate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: .6rem 1.5rem; }
+.sl-crate-scale { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sl-crate-label { float: none; width: auto; margin: 0; font-size: .92rem; font-weight: 700; }
+.sl-crate-req { font-size: .75rem; font-weight: 400; color: var(--sl-text-muted); }
+.sl-crate-question { font-size: .78rem; line-height: 1.3; color: var(--sl-text-muted); margin: 0 0 .1rem; }
+.sl-crate-stars { display: flex; align-items: center; flex-wrap: wrap; }
+.sl-crate-star { font-size: 1.45rem; line-height: 1; color: var(--sl-border-strong); cursor: pointer; padding: 0 .08rem; }
+.sl-crate-star.is-on { color: var(--sl-accent); }
+.sl-crate-clear { margin-left: .4rem; font-size: .75rem; color: var(--sl-text-muted); cursor: pointer; padding: .05rem .45rem;
+  border: 1px solid transparent; border-radius: var(--sl-radius-pill); }
+.sl-crate-stars input:checked + .sl-crate-clear { border-color: var(--sl-border); color: var(--sl-text); }
+.sl-crate-stars input:focus-visible + label { outline: 2px solid var(--sl-mocha); outline-offset: 2px; border-radius: 4px; }
+.sl-crate-status.is-done { color: var(--sl-success-text); font-weight: 600; }
+.sl-crate-status.is-error { color: var(--sl-error-text); }
+.sl-crate-badge, .sl-crate-badge span[aria-hidden] { color: var(--sl-accent); letter-spacing: .05em; }
+.sl-crate-items { display: flex; flex-wrap: wrap; gap: .15rem .9rem; font-size: .85rem; }
+/* Оцінка ШІ капсули: таблиця й пояснення в тому самому вигляді, що й у вікні оцінки образу (outfits/strategies.css). */
+.sl-ai-table { max-width: 40rem; }
+.sl-ai-table td, .sl-ai-table th { vertical-align: top; }
+.sl-ai-table thead th { font-weight: 600; font-size: .85rem; color: var(--sl-text-muted); }
+.sl-ai-details summary { cursor: pointer; }
+.sl-ai-details li + li { margin-top: .3rem; }

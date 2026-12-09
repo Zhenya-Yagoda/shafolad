@@ -1,0 +1,5 @@
+{% comment %}
+Вікно ШІ-візуалізації (модуль outfit_genai) з адресами календаря: склад - із підтвердженого плану на сервері.
+{% endcomment %}
+{% if genai_enabled %}{% url 'planner:calendar_plan_genai_lookup' as plan_lookup %}{% url 'planner:calendar_plan_genai_generate' as plan_generate %}
+{% include "outfit_genai/_dialog.html" with genai_lookup_url=plan_lookup genai_generate_url=plan_generate %}{% endif %}

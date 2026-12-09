@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if event %}Змінити подію{% else %}Нова подія{% endif %}{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="event-form-title">
+  <div><h1 id="event-form-title">{% if event %}Змінити подію{% else %}Нова подія{% endif %}</h1></div>
+</section>
+<form method="post" class="sl-card" novalidate data-planner-event-form
+      data-geocode-url="{% url 'outfits:weather_geocode' %}"><div class="sl-card-body">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <p class="small text-muted">На один день можна внести кілька подій. Якщо для цієї події потрібен окремий образ, позначте це нижче.</p>
+  <div class="row g-3">
+    <div class="col-12 col-md-6">{% include "includes/field.html" with field=form.title %}</div>
+    <div class="col-12 col-md-6">{% include "includes/field.html" with field=form.event_type %}</div>
+    <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.day %}</div>
+    <div class="col-6 col-md-3 align-self-end"><div class="form-check mb-2">{{ form.all_day }}<label class="form-check-label" for="{{ form.all_day.id_for_label }}">{{ form.all_day.label }}</label></div></div>
+    <div class="col-6 col-md-3" data-planner-time>{% include "includes/field.html" with field=form.start_time %}</div>
+    <div class="col-6 col-md-3" data-planner-time>{% include "includes/field.html" with field=form.end_time %}</div>
+    <div class="col-12 col-md-6">{% include "includes/field.html" with field=form.formality %}
+      <div class="form-text" data-planner-formality-note></div></div>
+    <div class="col-12 col-md-6">{% include "includes/field.html" with field=form.venue %}
+      <div class="form-text" data-planner-venue-note></div></div>
+    <div class="col-12 col-md-6 position-relative">{% include "includes/field.html" with field=form.place_name %}
+      {{ form.place_lat }}{{ form.place_lon }}
+      <ul class="sl-planner-suggest list-unstyled" data-planner-suggest hidden role="listbox"></ul>
+      <div class="form-text" data-planner-place-status role="status" aria-live="polite"></div></div>
+    <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.t_min %}</div>
+    <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.t_max %}</div>
+    <div class="col-12"><p class="form-text mt-0">Температуру вручну можна не вказувати: тоді для подій надворі чи з дорогою використовується прогноз (до 16 днів наперед). Опади для ручної температури не враховуються.</p></div>
+    <div class="col-12 col-md-6"><div class="form-check">{{ form.included }}<label class="form-check-label" for="{{ form.included.id_for_label }}">{{ form.included.label }}</label></div></div>
+    <div class="col-12 col-md-6"><div class="form-check">{{ form.separate_outfit }}<label class="form-check-label" for="{{ form.separate_outfit.id_for_label }}">Окремий образ для цієї події</label></div>
+      <div class="form-text">Інакше система шукає один образ для всіх врахованих подій дня.</div></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <button type="submit" class="btn btn-primary">{% include "icons/check.svg" %}Зберегти</button>
+    <button type="submit" class="btn btn-outline-primary" name="add_more" value="1">{% include "icons/plus.svg" %}Зберегти й додати ще</button>
+    <a class="btn btn-outline-secondary" href="{% if next %}{{ next }}{% else %}{% url 'planner:calendar_period' %}{% endif %}">Скасувати</a>
+  </div>
+</div></form>
+{{ events_json|json_script:"planner-events" }}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=8">
+<script src="{% static 'planner/planner.js' %}?v=8" defer></script>{% endblock %}

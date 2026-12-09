@@ -1,0 +1,14 @@
+{% comment %}
+«Побажання до образу» на сторінці «План на вибрані дні»: закрита за замовчуванням панель із помітним
+заголовком-кнопкою (тип основи або конкретна річ); кнопка повторно підбирає лише цю групу подій (refine_url) тим
+самим механізмом побажань, що й сторінка дня. Нічого не зберігає.
+{% endcomment %}
+<details class="sl-planner-pref mt-2" data-pref-panel{% if g.pref.item or g.pref.base %} open{% endif %}>
+  <summary class="btn btn-sm btn-outline-primary sl-pref-toggle">{% include "icons/adjustments-horizontal.svg" %}Побажання до образу{% if g.result.preference_note %}: {{ g.result.preference_note }}{% else %} <span class="sl-pref-hint">(основа або конкретна річ)</span>{% endif %}</summary>
+  <div class="row g-2 mt-1">
+    {% include "planner/_pref_fields.html" with lazy=True id_suffix="-plan" %}
+    <div class="col-12 col-md-3 d-flex align-items-end"><button type="button" class="btn btn-sm btn-outline-primary" data-refine-submit data-url="{{ refine_url }}">Підібрати з побажанням</button></div>
+    <p class="form-text col-12 mb-0">Буде підібрано заново лише цю групу подій; вибір в інших групах не зміниться, нічого не зберігається автоматично. Якщо вибрано конкретну річ, тип основи не враховується; правила погоди й ситуації діють як завжди.</p>
+    <p class="small col-12 mb-0" data-refine-status role="status" aria-live="polite"></p>
+  </div>
+</details>

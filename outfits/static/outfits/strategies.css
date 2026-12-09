@@ -1,0 +1,59 @@
+/* Сторінка «Підбір образів»: два блоки стратегій ранжування в одній сітці. Файл також підключають сторінка
+   оцінок образів і галерея ШІ (стилі вікна оцінювання й зображень нижче).
+   Широкий екран: дві колонки, картки з однаковим номером стоять в одному рядку й мають однакову висоту.
+   Телефон: одна колонка - спершу весь блок «За сумісністю», потім «Для вас», у кожного своя кнопка «Показати ще». */
+.sl-strategy-grid { display: grid; grid-template-columns: 1fr; column-gap: 1.5rem; row-gap: 0; align-items: stretch; }
+.sl-strategy-head { border-radius: var(--sl-radius-card); padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.sl-strategy-head h2 { margin: 0 0 .25rem; }
+.sl-strategy-head.sl-strategy-c { background: var(--sl-latte); }
+.sl-strategy-head.sl-strategy-p { background: var(--sl-latte); }
+.sl-strategy-cell { margin-bottom: 1rem; }
+.sl-strategy-cell > .sl-outfit { height: 100%; display: flex; flex-direction: column; }
+.sl-strategy-cell > .sl-outfit > .sl-card-body { flex: 1; display: flex; flex-direction: column; }
+.sl-strategy-cell > .sl-outfit .sl-outfit-actions { margin-top: auto; }
+.sl-strategy-more, .sl-strategy-more-all { justify-self: center; margin: 0 0 1.25rem; }
+.sl-strategy-grid .sl-strategy-extra { display: none; }
+.sl-strategy-grid.is-open-c .sl-strategy-extra.sl-strategy-c,
+.sl-strategy-grid.is-open-p .sl-strategy-extra.sl-strategy-p { display: block; }
+
+/* Телефон і вузький екран: порядок блоків. */
+.sl-strategy-head.sl-strategy-c { order: 0; }
+.sl-strategy-cell.sl-strategy-c { order: 1; }
+.sl-strategy-more.sl-strategy-c { order: 2; }
+.sl-strategy-head.sl-strategy-p { order: 3; }
+.sl-strategy-cell.sl-strategy-p { order: 4; }
+.sl-strategy-more.sl-strategy-p { order: 5; }
+.sl-strategy-more-all { display: none; }
+
+@media (min-width: 992px) {
+  .sl-strategy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-strategy-head, .sl-strategy-cell, .sl-strategy-more { order: 0; }
+  .sl-strategy-head.sl-strategy-c { grid-column: 1; grid-row: 1; }
+  .sl-strategy-head.sl-strategy-p { grid-column: 2; grid-row: 1; }
+  .sl-strategy-cell.sl-strategy-c { grid-column: 1; grid-row: var(--sl-row); }
+  .sl-strategy-cell.sl-strategy-p { grid-column: 2; grid-row: var(--sl-row); }
+  .sl-strategy-more { display: none; }
+  .sl-strategy-more-all { display: inline-flex; grid-column: 1 / -1; grid-row: 20; }
+}
+
+/* Оцінювання образів: вікно зі зірками й позначка оцінки на картці. */
+.sl-rating-dialog { border: 0; border-radius: var(--sl-radius-card); padding: 0; width: min(28rem, calc(100vw - 2rem)); background: var(--sl-surface); color: var(--sl-text); }
+.sl-rating-dialog::backdrop { background: rgba(60, 40, 30, .35); }
+.sl-stars { border: 0; padding: 0; margin: 0; }
+.sl-stars-row { display: flex; align-items: center; gap: .15rem; flex-wrap: wrap; }
+.sl-star { font-size: 1.9rem; line-height: 1; color: var(--sl-border-strong); cursor: pointer; padding: 0 .1rem; }
+.sl-star.is-on { color: var(--sl-accent); }
+.sl-stars-row input:focus-visible + .sl-star, .sl-stars-row input:focus-visible + .sl-star-clear { outline: 2px solid var(--sl-mocha); outline-offset: 2px; border-radius: 4px; }
+.sl-star-clear { margin-left: .5rem; cursor: pointer; text-decoration: underline; color: var(--sl-text-muted); }
+.sl-stars-row input:checked + .sl-star-clear { color: var(--sl-text); font-weight: 600; text-decoration: none; }
+.sl-rating-badge { font-size: .875rem; color: var(--sl-mocha); }
+.sl-rating-badge span[aria-hidden] { color: var(--sl-accent); letter-spacing: .05em; }
+.sl-rating-items { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+/* Генеративна візуалізація: зображення у вікні. */
+.sl-genai-dialog { width: min(34rem, calc(100vw - 2rem)); }
+.sl-genai-image { display: block; width: 100%; height: auto; border-radius: var(--sl-radius-card); background: var(--sl-latte); }
+.sl-genai-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: start; }
+.sl-rating-dialog { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.sl-ai-eval { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--sl-border, rgba(0,0,0,.12)); }
+.sl-ai-table td, .sl-ai-table th { vertical-align: top; }
+.sl-ai-reason { display: block; font-size: .85em; color: var(--sl-text-muted); }

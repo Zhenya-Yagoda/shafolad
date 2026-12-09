@@ -1,0 +1,10 @@
+{# Блок «Оцініть капсулу» під результатом: конструктор (token) або збережена капсула (capsule_id). #}
+{# Підключається лише для результату з образами; rating і rating_scales передає сторінка. #}
+<section class="sl-card mb-3" data-capsule-rating aria-labelledby="crate-title"><div class="sl-card-body">
+  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
+    <h2 class="h5 mb-0" id="crate-title">Оцініть капсулу</h2>
+    <a class="small" href="{% url 'capsules:rating_list' %}">Оцінені капсули</a>
+  </div>
+  <p class="small text-muted mb-2">Оцінка стосується саме цього результату й не впливає на формування капсул; її видно в розділі «Оцінені капсули». Обов'язкова лише загальна оцінка.{% if token %} Якщо зберегти капсулу, оцінка лишиться з нею.{% endif %}</p>
+  {% include "capsules/_rating_form.html" with prefix="crate" ajax=True %}
+</div></section>

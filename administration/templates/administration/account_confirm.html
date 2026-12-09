@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if action == "block" %}Блокування облікового запису{% else %}Відновлення доступу{% endif %}{% endblock %}
+{% block content %}
+<a class="sl-back" href="{{ back }}">{% include "icons/arrow-left.svg" %}До облікових записів</a>
+<section class="sl-card sl-adm-card sl-adm-confirm" aria-labelledby="adm-confirm-title">
+  <div class="sl-card-body">
+    <h1 class="h4" id="adm-confirm-title">{% if action == "block" %}Заблокувати обліковий запис?{% else %}Відновити доступ?{% endif %}</h1>
+    <dl class="sl-adm-facts">
+      <dt>Електронна пошта</dt><dd class="sl-adm-email">{{ target.email }}</dd>
+      <dt>Дата реєстрації</dt><dd>{{ target.date_joined|date:"d.m.Y" }}</dd>
+      <dt>Поточний статус</dt><dd>{% if target.is_active %}Активний{% else %}Заблокований{% endif %}</dd>
+    </dl>
+    {% if action == "block" %}
+    <ul class="sl-adm-list">
+      <li>Користувач не зможе увійти в систему, а відкрита сесія завершиться під час наступного запиту.</li>
+      <li>Гардероб, образи, капсули, календар і оцінки не видаляються.</li>
+      <li>Доступ можна відновити на сторінці «Облікові записи».</li>
+    </ul>
+    {% else %}
+    <ul class="sl-adm-list">
+      <li>Користувач знову зможе увійти зі своїм паролем.</li>
+      <li>Дані облікового запису залишилися без змін.</li>
+    </ul>
+    {% endif %}
+    <form method="post" action="{% url 'administration:account_status' target.pk %}" class="sl-sticky-actions">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{{ action }}">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      {% if page %}<input type="hidden" name="page" value="{{ page }}">{% endif %}
+      {% if action == "block" %}
+        <button type="submit" class="btn btn-danger">{% include "icons/lock.svg" %}Заблокувати</button>
+      {% else %}
+        <button type="submit" class="btn btn-primary">{% include "icons/key.svg" %}Відновити доступ</button>
+      {% endif %}
+      <a class="btn btn-outline-secondary" href="{{ back }}">Скасувати</a>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'administration/admin.css' %}?v=6">{% endblock %}

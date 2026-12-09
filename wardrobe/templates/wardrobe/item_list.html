@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мій гардероб{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="wardrobe-title">
+  <div>
+    <h1 id="wardrobe-title">Мій гардероб</h1>
+    <p class="sl-hero-count">
+      {% if filter_form.is_active %}Відібрано {{ items|length }} з {{ total_count }}{% else %}Предметів: {{ total_count }}{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'wardrobe:item_create' %}">{% include "icons/plus.svg" %}Додати річ</a>
+</section>
+{% include "wardrobe/_wardrobe_tabs.html" with wardrobe_tab="items" %}
+
+{% if total_count %}
+<form method="get" class="sl-list-tools" id="wardrobe-filters">
+  <details class="sl-filters sl-card sl-card-latte" {% if filter_form.is_active %}open{% endif %}>
+    <summary>{% include "icons/filter.svg" %}Фільтри{% if filter_form.is_active %} <span class="sl-filter-badge">активні</span>{% endif %}</summary>
+    <div class="sl-filters-body">
+      <div class="row g-2">
+        {% for field in filter_form.multi_fields %}
+          <div class="col-6 col-md-4 col-lg">
+            <span class="form-label small mb-1 d-block">{{ field.label }}</span>
+            <details class="sl-dropdown">
+              <summary class="form-select form-select-sm" data-empty="усі">{% if field.value %}вибрано: {{ field.value|length }}{% else %}усі{% endif %}</summary>
+              <div class="sl-dropdown-panel" role="group" aria-label="{{ field.label }}">
+                {% for choice in field %}
+                  {% if field.name == "subcategory" %}{% ifchanged choice.data.value.instance.category_id %}<div class="sl-dropdown-group">{{ choice.data.value.instance.category.name }}</div>{% endifchanged %}{% endif %}
+                  <label class="sl-option" for="{{ choice.id_for_label }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+                {% endfor %}
+              </div>
+            </details>
+          </div>
+        {% endfor %}
+        {% for field in filter_form.single_fields %}
+          <div class="col-6 col-md-4 col-lg">
+            <label class="form-label small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary btn-sm" type="submit">{% include "icons/check.svg" %}Застосувати</button>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'wardrobe:item_list' %}{% if filter_form.sort.value %}?sort={{ filter_form.sort.value }}{% endif %}">{% include "icons/refresh.svg" %}Скинути</a>
+      </div>
+    </div>
+  </details>
+  <div class="sl-sort-row">
+    <label class="form-label small mb-0" for="{{ filter_form.sort.id_for_label }}">{{ filter_form.sort.label }}</label>
+    {{ filter_form.sort }}
+    <noscript><button class="btn btn-outline-secondary btn-sm" type="submit">Застосувати</button></noscript>
+  </div>
+</form>
+{% endif %}
+
+{% if not total_count %}
+  <section class="sl-empty" aria-labelledby="empty-title">
+    <div class="sl-empty-icon">{% include "icons/hanger.svg" %}</div>
+    <h2 id="empty-title">Наведемо лад?</h2>
+    <p>Додайте першу річ до свого гардероба</p>
+    <a class="btn btn-primary" href="{% url 'wardrobe:item_create' %}">{% include "icons/plus.svg" %}Додати річ</a>
+  </section>
+{% elif not items %}
+  <section class="sl-empty">
+    <div class="sl-empty-icon">{% include "icons/filter.svg" %}</div>
+    <h2>Нічого не знайдено</h2>
+    <p>Немає предметів, що відповідають умовам відбору.</p>
+    <a class="btn btn-outline-secondary" href="{% url 'wardrobe:item_list' %}">Скинути фільтри</a>
+  </section>
+{% else %}
+<ul class="sl-grid list-unstyled m-0">
+  {% for item in items %}
+  <li id="item-{{ item.pk }}">
+    <a class="sl-item-card" href="{% url 'wardrobe:item_detail' item.pk %}">
+      <img class="sl-item-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="{{ item.subcategory.name }}" loading="lazy">
+      <div class="sl-item-body">
+        <div class="sl-item-title">{{ item.subcategory.name }}</div>
+        <div class="sl-item-meta">
+          {% if item.color %}<span><span class="sl-color-dot" data-color="{{ item.color.name }}" aria-hidden="true"></span> {{ item.color.name }}</span>{% else %}<span>колір не визначено</span>{% endif %}
+          <span class="sl-sep">{{ item.subcategory.category.name }}</span>
+        </div>
+        <div class="sl-item-meta">{{ item.season_names|join:", "|default:"сезони не підтверджені" }}</div>
+        <span class="sl-status sl-status-{{ item.status }}">{{ item.get_status_display }}</span>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<link rel="stylesheet" href="{% static 'shafolad/css/analytics.css' %}?v=2">{% endblock %}

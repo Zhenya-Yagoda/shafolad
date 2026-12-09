@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Оцінки образів{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="ratings-title">
+  <div><h1 id="ratings-title">Оцінки образів</h1><p class="sl-hero-count">Оцінено рекомендацій: {{ stats.total }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'outfits:recommendations' %}">{% include "icons/sparkles.svg" %}До підбору образів</a>
+</section>
+{% if not stats.total %}
+  <section class="sl-empty"><div class="sl-empty-icon">{% include "icons/star.svg" %}</div>
+    <h2>Оцінок ще немає</h2><p>Оцініть образ кнопкою «Оцінити образ» на сторінці підбору. {{ personalization }}</p></section>
+{% else %}
+{% include "includes/rating_stats.html" with rs=rs sid="ratings-stats" note="Пропущені необов'язкові критерії не враховуються в середньому." %}
+{% if ai_block %}{% include "includes/rating_ai_compare.html" with ai=ai_block sid="ratings-ai" %}{% endif %}
+
+<h2 class="h5 mb-2">Збережені оцінки</h2>
+{% for r in ratings %}
+<article class="sl-card mb-3" aria-labelledby="rating-{{ r.pk }}"><div class="sl-card-body">
+  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+    <h3 class="h6 mb-0" id="rating-{{ r.pk }}">{{ r.event_label }} · {{ r.day|date:"d.m.Y" }}{% if r.t_min is not None %} · {{ r.t_min|floatformat:"-1" }}…{{ r.t_max|floatformat:"-1" }} °C{% endif %}</h3>
+    <span class="small text-muted">{{ r.strategy_label }}{% if r.position %}, образ {{ r.position }}{% endif %}{% if r.rain %} · дощ{% endif %}{% if r.snow %} · сніг{% endif %}</span>
+    <span class="sl-rating-badge ms-auto"><span aria-hidden="true">{% for k in "12345" %}{% if forloop.counter <= r.overall %}★{% else %}☆{% endif %}{% endfor %}</span><span class="visually-hidden">{{ r.overall }} з 5</span></span>
+  </div>
+  <ul class="sl-outfit-items sl-rating-items list-unstyled mb-2">
+    {% for line in r.items %}
+    <li>{% if line.item %}<a class="sl-outfit-item" href="{% url 'wardrobe:item_detail' line.item.pk %}">
+        <img class="sl-item-photo" src="{% url 'wardrobe:item_photo' line.item.pk %}" alt="{{ line.subcategory_name }}" loading="lazy">
+        <span class="sl-outfit-caption"><strong>{{ line.subcategory_name }}</strong><span>{{ line.color_name|default:"колір не визначено" }}</span><span class="sl-outfit-note">{{ line.role_label }}</span></span></a>
+      {% else %}<div class="sl-outfit-item"><span class="sl-outfit-caption"><strong>{{ line.subcategory_name }}</strong><span>{{ line.color_name|default:"колір не визначено" }}</span><span class="sl-outfit-note">{{ line.role_label }} · річ видалено з гардероба</span></span></div>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="small mb-2">
+    Загальна: {{ r.overall }}{% if r.weather_fit %} · погода: {{ r.weather_fit }}{% endif %}{% if r.occasion_fit %} · подія: {{ r.occasion_fit }}{% endif %}{% if r.look %} · поєднання: {{ r.look }}{% endif %}</p>
+  {% if r.ai_rows %}
+  <details class="mb-2">
+    <summary class="small">Оцінка ШІ (Google Gemini)</summary>
+    <table class="table table-sm mt-1 mb-1 sl-ai-table"><thead><tr><th scope="col">Критерій</th><th scope="col">Ваша на момент запиту</th><th scope="col">ШІ</th></tr></thead><tbody>
+      {% for a in r.ai_rows %}<tr><th scope="row" class="fw-normal">{{ a.label }}{% if a.reason %}<span class="sl-ai-reason">ШІ: {{ a.reason }}</span>{% endif %}</th>
+        <td>{% if a.user %}{{ a.user }} з 5{% else %}<span class="text-muted">не оцінено</span>{% endif %}</td>
+        <td>{% if a.ai %}{{ a.ai }} з 5{% else %}<span class="text-muted">немає даних</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table>
+    {% if r.ai_changed %}<p class="small text-muted mb-0">Після запиту ви змінили свою оцінку; для порівняння використано оцінку на момент запиту.</p>{% endif %}
+  </details>
+  {% endif %}
+  <details>
+    <summary class="small">Змінити або видалити</summary>
+    <form method="post" action="{% url 'outfits:rating_edit' r.pk %}" class="row g-2 mt-1 align-items-end">
+      {% csrf_token %}
+      {% include "outfits/_rating_select.html" with name="overall" label="Загальна" value=r.overall required=True %}
+      {% if r.t_min is not None %}{% include "outfits/_rating_select.html" with name="weather_fit" label="Погода" value=r.weather_fit %}{% endif %}
+      {% include "outfits/_rating_select.html" with name="occasion_fit" label="Подія" value=r.occasion_fit %}
+      {% include "outfits/_rating_select.html" with name="look" label="Поєднання" value=r.look %}
+      <div class="col-12 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-sm btn-primary">{% include "icons/check.svg" %}Зберегти</button>
+      </div>
+    </form>
+    <form method="post" action="{% url 'outfits:rating_delete' r.pk %}" class="mt-2" data-confirm="Видалити цю оцінку?">
+      {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">{% include "icons/trash.svg" %}Видалити оцінку</button>
+    </form>
+  </details>
+</div></article>
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'outfits/strategies.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'shafolad/css/rating_stats.css' %}?v=1">
+<script src="{% static 'outfits/ratings.js' %}?v=2" defer></script>{% endblock %}

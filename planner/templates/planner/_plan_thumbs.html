@@ -1,0 +1,4 @@
+{% comment %}Склад підтвердженого образу мініатюрами (pv - PlanView). Видалена річ - лише текстовий знімок.{% endcomment %}
+<ul class="sl-planner-thumbs list-unstyled mb-1" aria-label="Підтверджений образ">
+  {% for part in pv.items %}<li{% if not part.item %} class="is-missing"{% endif %}>{% if part.item %}<img src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="" loading="lazy" width="64" height="64">{% endif %}<span>{{ part.label }}{% if part.removable %} · знімний{% endif %}{% if not part.item %} · річ видалено{% endif %}</span></li>{% endfor %}
+</ul>

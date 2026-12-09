@@ -1,0 +1,183 @@
+{
+  "class_cuts": {
+    "H": 25,
+    "W": 18,
+    "M": 10,
+    "C": 0
+  },
+  "default_window": {
+    "start": "08:00",
+    "end": "20:00"
+  },
+  "event_margin_hours": 1,
+  "event_default_duration_hours": 2,
+  "uncertainty": "benefit_of_doubt",
+  "type_bans_when_warm": [
+    "coat"
+  ],
+  "formality_lift": {
+    "enabled": true,
+    "max_level": 2
+  },
+  "swing_advisory_c": 15,
+  "rain_advisory_mm": 0.5,
+  "precipitation": {
+    "_doc": "Евристичні пороги (не фізичні межі). Рахується за інтервал події з прогнозу Open-Meteo. Дощ: сума погодинних rain + showers (мм) не менше rain_mm; загальне поле precipitation не використовується, бо містить і сніг. Сніг: сума snowfall (см) не менше snow_cm. Парасолька: лише текстова порада, якщо очікується дощ і максимальна ймовірність опадів не менше umbrella_probability (%). Вплив на підбір - лише м'який ключ ранжування одразу після температурного: за дощу вище закрите взуття, потім outer із rain_outer_codes; за снігу вище закрите взуття, потім outer з утепленням не менше snow_outer_min_warmth; за змішаних опадів - обидва. Жорстких заборон через опади немає. Ручна температура опадів не має.",
+    "rain_mm": 0.5,
+    "snow_cm": 0.5,
+    "umbrella_probability": 50,
+    "open_shoe_codes": ["sandals", "flat_sandals"],
+    "rain_outer_codes": ["raincoat"],
+    "snow_outer_min_warmth": 2
+  },
+  "features": {
+    "seasons": true,
+    "temperature_windows": true,
+    "removable_by_venue": true
+  },
+  "season": {
+    "transition_months": {
+      "3": "winter",
+      "5": "summer",
+      "9": "summer",
+      "12": "autumn"
+    },
+    "cold_override_t_low": 6
+  },
+  "event_excluded_accessory_groups": {
+    "_doc": "Групи аксесуарів, які не використовуються в ситуації (код події з каталогу), незалежно від місця. Дім: сумка до образу не входить. Це не знімний шар: правила верхнього одягу й режим дошки «Для дороги / На місці» не змінюються. Для кількох подій дня річ допустима, якщо її бере інша подія групи.",
+    "home": ["bag"]
+  },
+  "removable_accessory_groups": [
+    "scarf",
+    "gloves",
+    "headwear",
+    "eyewear"
+  ],
+  "accessory_groups": {
+    "scarf": {
+      "seasons": [
+        "autumn",
+        "winter",
+        "spring"
+      ],
+      "hot_limit": 22,
+      "hot_ref": "low"
+    },
+    "gloves": {
+      "seasons": [
+        "autumn",
+        "winter",
+        "spring"
+      ],
+      "hot_limit": 11,
+      "hot_ref": "low"
+    },
+    "headwear": {
+      "seasons": [
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ]
+    },
+    "eyewear": {
+      "seasons": [
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ]
+    }
+  },
+  "diversity_max_item_repeats": 2,
+  "shoes_warmth_rules": {
+    "_doc": "Взуття за підтвердженим утепленням речі (1-3): верхня межа T_low (t_low_max). Діє лише за активних погодних правил (надворі або в дорозі), додатково до вікон підкатегорії. Утеплення 3 (теплі зимові черевики) - лише якщо T_low не вища за 10 °C. Без підтвердженого утеплення або з утепленням 1-2 діють лише вікна підкатегорії.",
+    "3": {"t_low_max": 10}
+  },
+  "accessory_warmth_rules": {
+    "_doc": "Правила для головних уборів і шарфів за підтвердженим утепленням речі (1-3). Діють лише за активних погодних правил і замість групового вікна (hot_limit). Без підтвердженого утеплення діють групові правила.",
+    "headwear": {
+      "1": {},
+      "2": {
+        "t_low_max": 12,
+        "requires_outer": true
+      },
+      "3": {
+        "t_low_max": 6,
+        "requires_outer": true
+      }
+    },
+    "scarf": {
+      "1": {},
+      "2": {
+        "t_low_max": 16,
+        "requires_outer": true
+      },
+      "3": {
+        "t_low_max": 8,
+        "requires_outer": true
+      }
+    }
+  },
+  "blazer_inner_warmth_max": {
+    "_doc": "Піджак (blazer) у ролі mid або outer не поєднується з внутрішнім шаром, утеплення якого напевно 3 (w_min >= 3). Для діапазону діє перевага сумніву.",
+    "codes": [
+      "blazer"
+    ],
+    "inner_w_min_forbidden": 3
+  },
+  "vest_mid_warmth_rule": {
+    "_doc": "Жилет із утепленням напевно 3 (w_min >= 3) у ролі mid не поєднується з outer зі структурної групи heavy (куртка, пальто, плащ). Як outer чи єдиний додатковий шар - дозволений.",
+    "codes": [
+      "vest"
+    ],
+    "mid_w_min_forbidden": 3,
+    "outer_groups": [
+      "heavy"
+    ]
+  },
+  "open_shoes_outer_rule": {
+    "_doc": "Відкрите взуття (shoe_codes) не поєднується з верхнім одягом always_codes (пальто, плащ) і з warm_codes (куртка), якщо утеплення куртки напевно не менше warm_w_min (w_min). Діє незалежно від погоди; для діапазону утеплення - перевага сумніву.",
+    "shoe_codes": [
+      "sandals",
+      "flat_sandals"
+    ],
+    "always_codes": [
+      "coat",
+      "raincoat"
+    ],
+    "warm_codes": [
+      "jacket"
+    ],
+    "warm_w_min": 2
+  },
+  "vest_roles_by_warmth": {
+    "_doc": "Ролі жилета за підтвердженим утепленням: 3 - лише верхній шар (outer), 1 - лише середній шар (mid); 2 або непідтверджене - чинні ролі. Довідникове утеплення жилета не використовується, бо воно однакове для всіх жилетів.",
+    "codes": [
+      "vest"
+    ],
+    "outer_only_w": 3,
+    "mid_only_w": 1
+  },
+  "cold_vest_outer_rule": {
+    "_doc": "У холод і мороз (класи C, F за T_low) безрукавний верхній шар (outer_codes) потребує під собою речі для верхньої частини тіла з рукавами (ролі inner_roles, код не з sleeveless_codes) з утепленням можливо не менше inner_w_min. Перевага сумніву - за верхньою межею утеплення.",
+    "outer_codes": [
+      "vest"
+    ],
+    "classes": [
+      "C",
+      "F"
+    ],
+    "inner_roles": [
+      "top",
+      "mid",
+      "full_body"
+    ],
+    "inner_w_min": 2,
+    "sleeveless_codes": [
+      "vest",
+      "top"
+    ]
+  }
+}

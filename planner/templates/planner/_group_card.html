@@ -1,0 +1,73 @@
+{% comment %}
+Група подій на сторінці «План на вибрані дні» (g - GroupPlan). Три стани: образ ще не вибрано (галочка знята),
+вибрано для збереження (галочка), підтверджено й збережено. Вибір зберігається лише у формі сторінки: значення
+радіокнопки - підписаний токен варіанта; «Показати деталі» лише показує дошку й пояснення варіанта в спільній панелі
+(_choice_detail.html). replace_slot - режим заміни підтвердженого образу (окрема дія з явною згодою).
+«Побажання до образу» (_pref_panel.html) повторно підбирає лише цю групу (фрагмент refine=<слот> або, для заміни,
+replace=<слот>) і нічого не зберігає.
+{% endcomment %}
+<div class="sl-planner-summary-group sl-group" data-group data-uid="{{ g.form_uid }}" data-slot="{{ g.slot }}" data-day="{{ day|date:'Y-m-d' }}">
+  <p class="small mb-1"><strong>{% if g.separate %}Окремий образ{% elif plan.groups|length > 1 %}Основний образ{% else %}Образ дня{% endif %}:</strong>
+    {% for c in g.events %}{{ c.event.title }} ({{ c.event.time_label }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% if replace_slot %}
+    <div class="sl-replace-panel" data-replace-panel data-confirm-url="{% url 'planner:calendar_plan_confirm' %}">{% csrf_token %}
+    {% if g.result.status == "ok" and g.result.outfits %}
+      <p class="small mb-1"><strong>Заміна підтвердженого образу.</strong> Варіанти підібрано лише для цієї групи. Виберіть новий варіант кружечком і підтвердьте заміну окремою кнопкою. Інші образи не зміняться.</p>
+      {% if g.result.preference_note %}<p class="small text-muted mb-1">Підібрано з побажанням: {{ g.result.preference_note }}.</p>{% endif %}
+      <div data-choice-root>
+        <ul class="sl-choice-list list-unstyled">{% for outfit in g.result.outfits %}{% with name="replace_token_"|add:g.form_uid %}{% include "planner/_choice_option.html" with position=forloop.counter checked=forloop.first replace_mode=True %}{% endwith %}{% endfor %}</ul>
+        {% include "planner/_choice_detail.html" with outfit=g.result.outfits.0 title="Рекомендований образ" replace_mode=True %}
+      </div>
+      <input type="hidden" name="replace" value="{{ g.confirmed.plan.pk }}" data-replace-plan>
+      <label class="form-check small mb-2"><input class="form-check-input" type="checkbox" value="1" data-replace-consent> Так, замінити підтверджений образ</label>
+      <div class="sl-group-actions"><button type="button" class="btn btn-sm btn-primary" data-replace-submit disabled>{% include "icons/check.svg" %}Підтвердити заміну</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-replace-close>Не замінювати</button></div>
+      <p class="small mb-0" data-replace-status role="status" aria-live="polite"></p>
+    {% else %}
+      <p class="small text-danger mb-1">{% for r in g.result.reasons %}{{ r }} {% empty %}{% if g.blocked %}{% for b in g.blocked %}{{ b }} {% endfor %}{% else %}Варіантів для заміни не знайдено.{% endif %}{% endfor %}</p>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-replace-close>Не замінювати</button>
+    {% endif %}
+    {% if not g.blocked %}{% url 'planner:calendar_day_fragment' day|date:'Y-m-d' as frag_url %}{% include "planner/_pref_panel.html" with refine_url=frag_url|add:"?replace="|add:g.slot %}{% endif %}
+    </div>
+  {% elif g.confirmed %}
+    {% include "planner/_group_confirmed.html" with pv=g.confirmed uid=g.form_uid %}
+  {% elif g.not_run %}
+    <p class="small text-muted mb-0 sl-group-state is-empty">Образ ще не підібрано. Натисніть «Підібрати образи для непідтверджених груп».</p>
+  {% elif g.blocked %}
+    <p class="small text-danger mb-0">Не підбирався: {% for b in g.blocked %}{{ b }}{% if not forloop.last %} {% endif %}{% endfor %}</p>
+  {% elif g.result.status == "error" %}
+    <p class="small text-danger mb-0">{{ g.result.error }}</p>
+  {% elif g.result.status != "ok" or not g.result.outfits %}
+    <p class="small text-danger mb-0">{% for r in g.result.reasons %}{{ r }} {% empty %}Образів для цих умов не знайдено.{% endfor %}</p>
+    {% if g.result.preference_note %}<p class="small text-muted mb-0">Інші групи подій це не змінило. Спробуйте інше побажання або «будь-яка» основа без конкретної речі.</p>{% endif %}
+  {% elif not can_confirm %}
+    <p class="small text-muted mb-0">Минулий день: підтвердження недоступне.</p>
+  {% else %}
+    <div class="sl-group-state is-unselected" data-group-choice>
+      <label class="sl-choice-pick">
+        <input class="form-check-input" type="checkbox" name="pick" value="{{ g.form_uid }}" data-pick>
+        <span>Зберегти цей образ<span class="visually-hidden"> ({% if g.separate %}окремий образ{% else %}основний образ{% endif %}, {{ day|date:"d.m" }})</span></span>
+        <span class="sl-choice-badge" data-pick-label>Не вибрано для збереження</span>
+      </label>
+      {% with outfit=g.result.outfits.0 %}
+      <ul class="sl-planner-thumbs list-unstyled mb-1" data-choice-preview>
+        {% for part in outfit.items %}<li><img src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="" loading="lazy" width="64" height="64"><span>{{ part.item.subcategory.name }}{% if part.item.color %}, {{ part.item.color.name|lower }}{% endif %}{% if part.removable %} · знімний{% endif %}</span></li>{% endfor %}
+      </ul>
+      {% endwith %}
+      <p class="small text-muted mb-1" data-choice-caption>Рекомендований образ</p>
+      {% if g.result.preference_note %}<p class="small text-muted mb-1">Підібрано з побажанням: {{ g.result.preference_note }}.</p>{% endif %}
+      {% if g.order_note %}<p class="small text-muted mb-1">{{ g.order_note }}</p>{% endif %}
+      <details class="sl-choice-panel">
+        <summary class="small">Вибрати інший (варіантів: {{ g.result.outfits|length }})</summary>
+        <p class="small text-muted mb-0 mt-1">Кружечок - вибір образу для цієї групи; «Показати деталі» - лише дошка й пояснення в панелі під переліком, без зміни вибору. Збереження - кнопкою «Зберегти вибрані образи» внизу.</p>
+        <div data-choice-root>
+          <ul class="sl-choice-list list-unstyled">{% for outfit in g.result.outfits %}{% with name="choice_"|add:g.form_uid %}{% include "planner/_choice_option.html" with position=forloop.counter checked=forloop.first %}{% endwith %}{% endfor %}</ul>
+          {% include "planner/_choice_detail.html" with outfit=g.result.outfits.0 title="Рекомендований образ" %}
+        </div>
+      </details>
+    </div>
+  {% endif %}
+  {% if not replace_slot and not g.confirmed and not g.not_run and not g.blocked and can_confirm %}
+    {% url 'planner:calendar_day_fragment' day|date:'Y-m-d' as frag_url %}{% include "planner/_pref_panel.html" with refine_url=frag_url|add:"?refine="|add:g.slot %}
+  {% endif %}
+</div>

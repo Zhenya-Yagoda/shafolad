@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static wardrobe_analytics %}
+{% block title %}Аналіз рекомендацій{% endblock %}
+{% comment %}
+Аналіз рекомендацій: a - administration.context_analytics.page(). Лише агрегати за знімками журналу (образи -
+версії 1 і 2, контроль формальності - лише версія 2, капсули - версія 1); склад образів, речі й псевдоніми
+користувачів сюди не передаються. Невизначені величини - «–» з поясненням, не 0.
+{% endcomment %}
+{% block content %}
+<section class="sl-hero sl-adm-hero" aria-labelledby="adm-ra-title">
+  <div>
+    <h1 id="adm-ra-title">Аналіз рекомендацій</h1>
+    <p class="sl-hero-count">Як умови використання одягу (погода, місце, сезон, опади) позначаються на рекомендованих образах за фактичними запусками</p>
+  </div>
+</section>
+
+<div class="sl-adm-period">
+  <nav class="sl-adm-pills" aria-label="Період">
+    {% for key, label in a.periods %}<a href="?period={{ key }}" data-adm-period="{{ key }}" {% if key == a.period %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <p class="sl-adm-note">Період застосовується до всіх блоків сторінки за часом запусків.</p>
+</div>
+
+{% if not a.available %}
+<section class="sl-card sl-adm-card" data-adm-section="ra-unavailable">
+  <div class="sl-card-body"><p class="sl-adm-empty" data-adm-empty="ra">{{ a.reason }}</p></div>
+</section>
+{% else %}
+
+<p class="sl-adm-journal" data-adm="ra-window">
+  {% if a.data_start %}Аналітичні дані доступні з <strong>{{ a.data_start|date:"d.m.Y H:i" }}</strong>; ця дата визначається за першим збереженим аналітичним записом, раніші запуски таких даних не мають.
+  {% if a.partial %}Вибраний період охоплено не повністю.{% endif %}
+  {% else %}Аналітичних даних ще немає: вони з'являються після нових запусків підбору образів і формування капсул.{% endif %}
+</p>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-ra-summary" data-adm-section="ra-summary">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-ra-summary">{% include "icons/chart-bar.svg" %}Загальні відомості</h2>
+    <div class="sl-adm-stats sl-adm-stats-4">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-runs">{{ a.summary.runs }}</span><span class="sl-adm-label">{{ a.summary.runs|uk_plural:"запуск підбору образів,запуски підбору образів,запусків підбору образів" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-outfits">{{ a.summary.outfits }}</span><span class="sl-adm-label">{{ a.summary.outfits|uk_plural:"рекомендований образ,рекомендовані образи,рекомендованих образів" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-capsules">{{ a.summary.capsules }}</span><span class="sl-adm-label">{{ a.summary.capsules|uk_plural:"формування капсули,формування капсул,формувань капсул" }}</span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-users">{{ a.summary.users }}</span><span class="sl-adm-label">{{ a.summary.users|uk_plural:"користувач,користувачі,користувачів" }}</span></div>
+    </div>
+    {% if a.summary.runs %}<p class="sl-adm-note" data-adm="ra-venues">Із запусків образів: надворі – {{ a.outdoor }}, у приміщенні з дорогою – {{ a.travel }}, без погодних правил – {{ a.no_weather }}.</p>{% endif %}
+    <details class="sl-adm-hint" data-adm="ra-missing">
+      <summary>Подробиці</summary>
+      <ul>
+        <li>Кожен фактичний запуск враховується окремо, зокрема повторний з тими самими умовами; рекомендовані образи – усі образи, підготовлені до показу в цих запусках (не унікальні). Перегляд сторінки без нового запуску не враховується.</li>
+        <li>Капсули – успішні формування з аналітичними даними, незалежно від збереження чи оцінювання.</li>
+        <li>Користувачі – різні псевдоніми журналу подій серед врахованих запусків.</li>
+        <li data-adm="ra-missing-outfits">Запуски підбору образів {{ a.period_phrase|default:"за весь час" }} без аналітичних даних: <strong>{{ a.missing.outfits }}</strong>{% if a.missing.outfits_invalid %}; з неповними даними: <strong>{{ a.missing.outfits_invalid }}</strong>{% endif %}.</li>
+        <li data-adm="ra-missing-capsules">Успішні формування капсул без аналітичних даних: <strong>{{ a.missing.capsules }}</strong>{% if a.missing.capsules_invalid %}; з неповними даними: <strong>{{ a.missing.capsules_invalid }}</strong>{% endif %}.</li>
+        <li>Здебільшого це події, записані до запровадження аналітичних даних; до розрахунків вони не входять. Запуски з помилкою тут не враховуються.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<div class="sl-adm-grid">
+<section class="sl-card sl-adm-card" aria-labelledby="adm-ra-activity" data-adm-section="ra-activity">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-ra-activity">{% include "icons/temperature.svg" %}Активність правил за умовами використання</h2>
+    <p class="sl-adm-lead">Частота виникнення умов активації правил під час підбору образів</p>
+    {% if not a.summary.runs %}
+      <p class="sl-adm-empty" data-adm-empty="ra-activity">Запусків підбору образів з аналітичними даними за цей період немає.</p>
+    {% else %}
+    <ul class="sl-adm-bars sl-adm-bars-wide" data-adm="ra-activity">
+      {% for r in a.activity.rows %}<li><span class="sl-adm-bar-label">{{ r.label }}<small>{% include "administration/_activity_note.html" with label=r.label %}</small></span>{% if r.no_data %}<span class="sl-adm-bar-empty" data-adm-nodata>{{ r.no_data_text }}</span>{% else %}<span class="sl-adm-bar" aria-hidden="true"><span style="width: {{ r.width }}%"></span></span><span class="sl-adm-bar-count">{{ r.n }} із {{ r.base }} <small>· {{ r.share_text }}</small></span>{% endif %}</li>{% endfor %}
+    </ul>
+    <p class="sl-adm-note">Відсоток характеризує частоту активації правила, а не ефективність його виконання.</p>
+    {% endif %}
+    <details class="sl-adm-hint">
+      <summary>Як рахуються показники</summary>
+      <ul>
+        <li>Одиниця – запуск підбору. Чисельник – запуски, у яких виконувалась умова активації правила; не враховується, скільки речей правило відхилило.</li>
+        <li>Знаменник – запуски, для яких були доступні необхідні дані та виконувалися умови області застосування правила: для погодних правил (холод, мороз, спека) – запуски надворі або з дорогою з відомою температурою; для сезонного винятку – такі самі запуски, у яких діяв сезонний фільтр (задано дату); для дощу й снігу – запуски, для яких прогноз містить дані саме про цей вид опадів. Якщо таких запусків немає – «Немає даних».</li>
+        {% if a.activity.grouped %}<li>Обмеження для холодної погоди – три правила рушія з однією умовою (мінімальна температура в класі «холодно» або «мороз») і однією областю, тож їхні лічильники збігаються. Якщо лічильники колись розійдуться, правила буде показано окремими рядками.</li>{% endif %}
+        <li>Дощ і сніг впливають лише на порядок образів, а не на відбір речей.</li>
+        {% for r in a.activity.details %}{% if r.excluded %}<li data-adm="ra-activity-excluded">{{ r.label }}: без потрібних даних не враховано запусків – {{ r.excluded }}.</li>{% endif %}{% endfor %}
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-ra-compliance" data-adm-section="ra-compliance">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-ra-compliance">{% include "icons/circle-check.svg" %}Дотримання обмежень за умовами використання</h2>
+    <p class="sl-adm-lead">Частка рекомендованих образів, які задовольняють активні програмні обмеження</p>
+    {% if not a.summary.runs %}
+      <p class="sl-adm-empty" data-adm-empty="ra-compliance">Рекомендованих образів з аналітичними даними за цей період немає.</p>
+    {% else %}
+    <table class="sl-adm-cmp" data-adm="ra-compliance">
+      <thead><tr><th scope="col">Правило</th><th scope="col">Виконано</th><th scope="col">Порушень</th><th scope="col">Частка дотримання</th></tr></thead>
+      <tbody data-adm="ra-weather-checks">
+        <tr class="sl-adm-cmp-group"><th scope="rowgroup" colspan="4">Погодні обмеження</th></tr>
+        {% for r in a.compliance %}
+        <tr data-rule="{{ r.key }}"><th scope="row">{{ r.label }}</th>
+          <td data-label="Виконано">{{ r.fulfilled }} із {{ r.preconditions }}</td>
+          <td data-label="Порушень">{% if r.violations %}<span class="sl-adm-flag">{{ r.violations }}</span>{% else %}0{% endif %}</td>
+          <td data-label="Частка дотримання">{% if r.share_text %}{{ r.share_text }}{% else %}<span class="sl-adm-na" title="не визначено: немає образів, для яких правило діяло">–<span class="visually-hidden"> не визначено</span></span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tbody data-adm="ra-formality">
+        <tr class="sl-adm-cmp-group"><th scope="rowgroup" colspan="4">Обмеження формальності<small>Межа формальності комплекту не нижча за заданий рівень</small></th></tr>
+        {% for r in a.formality %}
+        <tr data-level="{{ r.level }}"><th scope="row">{{ r.label }}</th>
+          <td data-label="Виконано">{{ r.fulfilled }} із {{ r.checked }}</td>
+          <td data-label="Порушень">{% if r.violations %}<span class="sl-adm-flag">{{ r.violations }}</span>{% else %}0{% endif %}</td>
+          <td data-label="Частка дотримання">{% if r.share_text %}{{ r.share_text }}{% else %}<span class="sl-adm-na" title="не визначено: немає перевірених образів">–<span class="visually-hidden"> не визначено</span></span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="sl-adm-note" data-adm="ra-formality-start">{% if a.formality_start %}Дані для контролю формальності доступні з {{ a.formality_start|date:"d.m.Y H:i" }}: їх почали накопичувати пізніше за погодні, тож раніші запуски сюди не входять.{% else %}Даних для контролю формальності ще немає: їх почали накопичувати пізніше за погодні, вони з'являться після нових запусків підбору.{% endif %}</p>
+    {% endif %}
+    <details class="sl-adm-hint">
+      <summary>Як рахуються показники</summary>
+      <ul>
+        <li>Одиниця – рекомендований образ. Частка дотримання – образи, що виконали правило, поділені на образи, для яких правило діяло.</li>
+        <li>Показники характеризують дотримання програмних обмежень у межах досліджуваної вибірки. Вони не підтверджують об'єктивну правильність експертних температурних меж.</li>
+        <li>Надто легке взуття – максимальне утеплення 1; надто легкий верхній одяг – утеплення нижче 2; теплі основні речі – мінімальне утеплення 3 (надворі – усі основні речі, у дорозі – лише взуття).</li>
+        <li>Без образів, для яких правило діяло, частка не визначена (–).</li>
+        <li>Формальність: перевіряється, що межа формальності комплекту не нижча за заданий для запуску рівень (нижня межа), а не точна рівність рівнів. Межа комплекту – найнижча з меж верху або сукні, середнього шару, низу та взуття; простий верх може підвищити до напівформального рівня піджак або жилет (надворі – також як верхній одяг; у приміщенні з дорогою знімний верхній одяг рівня не підвищує). Межа охоплює й обмеження окремих речей за формальністю.</li>
+        <li>Показник формальності характеризує дотримання програмного обмеження, а не суб'єктивну доречність образу для події.{% if a.formality_v1_runs %} Запусків без даних формальності за період (записані раніше): {{ a.formality_v1_runs }}.{% endif %}</li>
+      </ul>
+    </details>
+  </div>
+</section>
+</div>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-ra-assoc" data-adm-section="ra-associations">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-ra-assoc">{% include "icons/sparkles.svg" %}Зв'язок умов використання і складу образів</h2>
+    {% if not a.summary.runs %}
+      <p class="sl-adm-empty" data-adm-empty="ra-associations">Рекомендованих образів з аналітичними даними за цей період немає.</p>
+    {% else %}
+    <table class="sl-adm-cmp sl-adm-assoc" data-adm="ra-associations">
+      <thead><tr><th scope="col">Умова → ознака образу</th><th scope="col">N</th><th scope="col">n(A)</th><th scope="col">n(A∩B)</th><th scope="col">Support<small class="sl-adm-th-hint">частота одночасної появи умови та ознаки</small></th><th scope="col">Confidence<small class="sl-adm-th-hint">частота ознаки за виконання умови</small></th><th scope="col">Lift<small class="sl-adm-th-hint">відношення умовної частоти ознаки до її загальної частоти</small></th></tr></thead>
+      <tbody>
+        {% for r in a.associations %}
+        <tr data-assoc="{{ r.key }}"><th scope="row">{{ r.name }}</th>
+          <td data-label="N">{{ r.N }}</td><td data-label="n(A)">{{ r.nA }}</td><td data-label="n(A∩B)">{{ r.nAB }}</td>
+          {% for v in r.metrics %}<td data-label="{{ v.0 }}">{% if v.1 %}{{ v.1 }}{% else %}<span class="sl-adm-na" title="не визначено: знаменник дорівнює нулю">–<span class="visually-hidden"> не визначено</span></span>{% endif %}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <ul class="sl-adm-note sl-adm-metric-notes d-md-none" data-adm="ra-metric-notes">
+      <li><strong>Support</strong> – частота одночасної появи умови та ознаки.</li>
+      <li><strong>Confidence</strong> – частота ознаки за виконання умови.</li>
+      <li><strong>Lift</strong> – відношення умовної частоти ознаки до її загальної частоти.</li>
+    </ul>
+    <p class="sl-adm-note" data-adm="ra-lift-note">Lift більше 1 – за виконання умови ознака трапляється частіше, ніж у всій області спостережень; дорівнює 1 – так само часто; менше 1 – рідше.</p>
+    {% endif %}
+    <details class="sl-adm-hint" data-adm="ra-assoc-raw">
+      <summary>Вихідні дані розрахунків</summary>
+      <table class="sl-adm-cmp" data-adm="ra-assoc-counters">
+        <thead><tr><th scope="col">Умова → ознака образу</th><th scope="col">N</th><th scope="col">n(A)</th><th scope="col">n(B)</th><th scope="col">n(A∩B)</th></tr></thead>
+        <tbody>
+          {% for r in a.associations %}<tr data-assoc="{{ r.key }}"><th scope="row">{{ r.name }}</th><td data-label="N">{{ r.N }}</td><td data-label="n(A)">{{ r.nA }}</td><td data-label="n(B)">{{ r.nB }}</td><td data-label="n(A∩B)">{{ r.nAB }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <ul>
+        {% for r in a.associations %}<li><strong>{{ r.name }}.</strong> {{ r.domain }}{% if r.excluded %} Без потрібних даних, не враховано образів: {{ r.excluded }}.{% endif %}</li>{% endfor %}
+      </ul>
+    </details>
+    <details class="sl-adm-hint">
+      <summary>Як рахуються показники</summary>
+      <ul>
+        <li>Чотири пари «умова → ознака образу» задано наперед: кожна відповідає м'якому пріоритету ранжування. Правила не шукаються в даних автоматично; Support, Confidence і Lift – стандартні показники асоціативних правил, застосовані до цих пар.</li>
+        <li>Одиниця – рекомендований образ; A – умова, B – ознака образу (наслідок); N – образи області спостережень пари.</li>
+        <li><strong>Support (підтримка)</strong> – частка образів, у яких одночасно наявні умова та наслідок: n(A∩B) / N.</li>
+        <li><strong>Confidence (достовірність)</strong> – частка образів із наслідком серед образів, для яких виконується умова: n(A∩B) / n(A).</li>
+        <li><strong>Lift (ліфт, коефіцієнт підйому)</strong> – відношення умовної частоти наслідку до його загальної частоти у відповідній вибірці: (n(A∩B) / n(A)) / (n(B) / N).</li>
+        <li>Різні пари мають різні області спостережень, тому й різні N. Якщо знаменник дорівнює нулю, метрика не визначена (–).</li>
+        <li>Метрики описують співвідношення ознак у рекомендованих образах. Вони не є точністю рекомендацій, не доводять причинного впливу окремої евристики й не підтверджують правильність правила; частину зв'язку можуть давати жорсткі правила.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="sl-card sl-adm-card" aria-labelledby="adm-ra-capsules" data-adm-section="ra-capsules">
+  <div class="sl-card-body">
+    <h2 class="sl-section-title" id="adm-ra-capsules">{% include "icons/briefcase.svg" %}Характеристики сформованих капсул</h2>
+    {% if not a.capsules.runs %}
+      <p class="sl-adm-empty" data-adm-empty="ra-capsules">Успішних формувань капсул з аналітичними даними за цей період немає.</p>
+    {% else %}
+    <p class="sl-adm-period-line mt-0" data-adm="ra-capsule-runs">Враховано успішних формувань: <strong>{{ a.capsules.runs }}</strong></p>
+    <div class="sl-adm-stats sl-adm-stats-3 mt-2">
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-cap-items">{{ a.capsules.items }}</span><span class="sl-adm-label">Речей<small>Без урахування аксесуарів</small></span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-cap-outfits">{{ a.capsules.outfits }}</span><span class="sl-adm-label">Різних образів<small>Кількість різних базових образів</small></span></div>
+      <div class="sl-adm-stat"><span class="sl-adm-num" data-adm="ra-cap-kits">{{ a.capsules.kits }}</span><span class="sl-adm-label">Комплектів<small>З урахуванням варіантів для різних умов</small></span></div>
+    </div>
+    {% endif %}
+    <p class="sl-adm-note">Середні значення за успішними формуваннями капсул незалежно від їх збереження чи оцінювання.</p>
+  </div>
+</section>
+
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'administration/admin.css' %}?v=11">{% endblock %}

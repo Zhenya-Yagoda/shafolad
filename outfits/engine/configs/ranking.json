@@ -1,0 +1,59 @@
+{
+  "_doc": "Конфігурація м'яких пріоритетів режиму ранжування lexicographic. Жорсткі правила допустимості - у context_rules.json; цей файл їх не змінює.",
+  "shortlist_size": 50,
+  "heat_heavy_layer_codes": [
+    "sweater",
+    "sweatshirt",
+    "hoodie"
+  ],
+  "_heat_heavy_layer_codes_doc": "Речі, які в теплу й спекотну погоду вважаються утеплювальними незалежно від заданого рівня утеплення.",
+  "event_style_priority": {
+    "party": {
+      "prefer_roles": [
+        "full_body"
+      ],
+      "label": "перевага сукні або комбінезона"
+    }
+  },
+  "_event_style_priority_doc": "Необов'язкові стилістичні пріоритети подій. Не роблять образ допустимим чи недопустимим.",
+  "cool_outer_priority": {
+    "_doc": "М'який погодний пріоритет для прохолодної погоди (лише ранжування; жорсткі правила не змінюються). Якщо T_max нижче t_max_below і образ використовується надворі або з дорогою: вище образи з верхнім шаром (outer); якщо ще й T_min нижче fresh_t_min_below - серед них вище образи з outer утеплення від 2.",
+    "t_max_below": 18,
+    "fresh_t_min_below": 12
+  },
+  "open_shoes_priority": {
+    "_doc": "М'який пріоритет «літні речі» (босоніжки, сандалі, шорти): якщо T_min нижче t_min_below і T_max нижче t_max_below (день не спекотний), а образ використовується надворі або з дорогою, такі образи стоять нижче. Лише ранжування; жорсткі правила не змінюються.",
+    "codes": [
+      "sandals",
+      "flat_sandals",
+      "shorts"
+    ],
+    "t_min_below": 18,
+    "t_max_below": 25
+  },
+  "warm_on_warm_priority": {
+    "_doc": "М'який пріоритет «тепле на тепле»: якщо t_min_from <= T_min < t_min_below, образи, де на теплій основі (base_codes) є середній шар із mid_codes, стоять нижче. Визначається підкатегоріями, не рівнем утеплення. Лише ранжування.",
+    "base_codes": [
+      "turtleneck",
+      "sweater",
+      "sweatshirt",
+      "hoodie",
+      "cardigan"
+    ],
+    "mid_codes": [
+      "sweater",
+      "sweatshirt",
+      "hoodie",
+      "cardigan"
+    ],
+    "t_min_from": 12,
+    "t_min_below": 18
+  },
+  "shoes_max_repeats": 3,
+  "rating_feedback": {
+    "_doc": "Адаптивне ранжування за оцінками користувача (outfits/feedback.py) лише на сторінці «Образи». enabled=false - ранжування без урахування оцінок. Модель C, генератор і жорсткі правила від перемикача не залежать.",
+    "enabled": true,
+    "_doc_calendar": "Те саме для календаря (outfits/services/day_outfits.run_group): група з однієї події - як на «Образах» (зокрема позитив у потоці P); група з кількох подій - прапорець «хоча б для однієї події є відповідний негатив» (C: NEGATIVE нижче; P: NEGATIVE і MIXED нижче; позитив не піднімає). Незалежно від enabled. false - календар без урахування оцінок.",
+    "calendar": true
+  }
+}

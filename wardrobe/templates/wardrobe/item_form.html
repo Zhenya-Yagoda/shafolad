@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "create" %}Нова річ{% else %}Редагування речі{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:720px">
+  {% if mode == "edit" %}
+    <a class="sl-back" href="{% url 'wardrobe:item_detail' item.pk %}">{% include "icons/arrow-left.svg" %}До предмета</a>
+  {% else %}
+    <a class="sl-back" href="{% url 'wardrobe:item_list' %}">{% include "icons/arrow-left.svg" %}До гардероба</a>
+  {% endif %}
+  <h1 class="h3 mb-3">{% if mode == "create" %}Нова річ{% else %}Редагування речі{% endif %}</h1>
+
+  {% include "includes/form_errors.html" %}
+
+  <form method="post" enctype="multipart/form-data" novalidate{% if mode == "edit" %} data-done-redirect="{{ back_url }}"{% endif %}>
+    {% csrf_token %}
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <h2 class="sl-section-title">{% include "icons/photo-plus.svg" %}Фотографія</h2>
+      {% if mode == "create" %}
+        {{ form.analysis_token }}
+        <div class="sl-field{% if form.original_image.errors or form.analysis_token.errors %} has-error{% endif %} mb-0">
+          <label class="sl-upload" data-upload for="{{ form.original_image.id_for_label }}">
+            <span class="sl-upload-placeholder d-flex flex-column align-items-center gap-1">
+              {% include "icons/photo-plus.svg" %}
+              <span class="sl-upload-title">Виберіть або сфотографуйте річ</span>
+              <span class="sl-upload-hint">{{ form.original_image.help_text }}</span>
+            </span>
+            <img class="sl-upload-preview" alt="Попередній перегляд вибраної фотографії">
+            <span class="sl-upload-hint" data-upload-name aria-live="polite"></span>
+            {{ form.original_image }}
+          </label>
+          {% for error in form.original_image.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+          {% for error in form.analysis_token.errors %}<div class="sl-field-error">{% include "icons/alert-circle.svg" %}<span>{{ error }}</span></div>{% endfor %}
+        </div>
+
+        <div class="sl-analyze" data-analyze data-url="{% url 'wardrobe:item_analyze' %}" data-image-url="{% url 'wardrobe:analysis_image' 'TOKEN' 'KIND' %}" hidden>
+          <button type="button" class="btn btn-outline-primary w-100 mt-3" data-analyze-button disabled>
+            {% include "icons/sparkles.svg" %}Визначити характеристики
+          </button>
+          <div class="sl-analyze-status" data-analyze-status role="status" aria-live="polite"></div>
+
+          <div class="sl-compare" data-analyze-compare hidden>
+            <figure>
+              <img data-analyze-original alt="Початкове фото">
+              <figcaption>Початкове фото</figcaption>
+            </figure>
+            <figure data-analyze-processed-box hidden>
+              <img class="sl-transparent-bg" data-analyze-processed alt="Фото без фону">
+              <figcaption>Без фону</figcaption>
+            </figure>
+          </div>
+          <div class="form-check mt-2" data-use-processed-box hidden>
+            {{ form.use_processed }}
+            <label class="form-check-label" for="{{ form.use_processed.id_for_label }}">Використати зображення без фону</label>
+          </div>
+          <ul class="sl-analyze-notes" data-analyze-notes></ul>
+        </div>
+      {% else %}
+        <div class="d-flex align-items-center gap-3">
+          <img class="sl-current-photo" src="{% url 'wardrobe:item_photo' item.pk %}" alt="Поточна фотографія предмета">
+          <p class="text-muted mb-0">Фотографія під час редагування не змінюється.</p>
+        </div>
+      {% endif %}
+    </div></section>
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <h2 class="sl-section-title">{% include "icons/tag.svg" %}Тип і колір</h2>
+      {% include "includes/field.html" with field=form.subcategory %}
+      <div class="sl-model-suggest" data-suggest="subcategory" hidden></div>
+      <div class="sl-suggest" id="phi-suggest" aria-live="polite">{% include "icons/info-circle.svg" %}<span id="phi-suggest-text"></span></div>
+      {% include "includes/field.html" with field=form.color %}
+      <div class="sl-model-suggest" data-suggest="color" hidden></div>
+    </div></section>
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      <fieldset class="mb-3">
+        <legend class="sl-section-title">{% include "icons/layout-grid.svg" %}Сезони</legend>
+        <div class="sl-chips">
+          {% for f in form.season_fields %}
+            <label class="sl-chip" for="{{ f.id_for_label }}">{{ f }}<span>{{ f.label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="row g-2">
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.formality_min %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.formality_max %}</div>
+      </div>
+      {% include "includes/field.html" with field=form.warmth %}
+    </div></section>
+
+    <section class="sl-card mb-3"><div class="sl-card-body">
+      {% include "includes/field.html" with field=form.cost %}
+      {% if mode == "edit" %}
+        {% include "includes/field.html" with field=form.status %}
+      {% endif %}
+    </div></section>
+
+    <div class="sl-sticky-actions">
+      <button class="btn btn-primary" type="submit">{% include "icons/check.svg" %}Підтвердити та зберегти</button>
+      {% if mode == "edit" %}
+        <a class="btn btn-outline-secondary" href="{% url 'wardrobe:item_detail' item.pk %}">Скасувати</a>
+      {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'wardrobe:item_list' %}">Скасувати</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{{ phi_a|json_script:"phi-a-data" }}
+{% if mode == "create" %}{{ names|json_script:"reference-names" }}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* Після вибору підкатегорії показується її категорія (φ_K) і підставляються типові значення, якщо вони відомі:
+   сезони - з довідника підкатегорій, а якщо там порожньо - з довідника правил формування образів; формальність
+   і утеплення - лише з довідника підкатегорій. Користувач може змінити підставлені значення. */
+(function () {
+  const table = JSON.parse(document.getElementById("phi-a-data").textContent);
+  const select = document.getElementById("id_subcategory");
+  const box = document.getElementById("phi-suggest");
+  const text = document.getElementById("phi-suggest-text");
+  const seasons = ["season_spring", "season_summer", "season_autumn", "season_winter"];
+  if (!select) return;
+  function show(message) {
+    text.textContent = message;
+    box.classList.toggle("is-visible", Boolean(message));
+  }
+  function showCategory() {
+    const row = table[select.value];
+    show(row ? "Категорія: " + row.category : "");
+    return row;
+  }
+  function applyDefaults() {
+    const row = showCategory();
+    if (!row) return;
+    const hasDefaults = row.seasons.length || row.formality_min || row.formality_max || row.warmth;
+    if (!hasDefaults) {
+      show("Категорія: " + row.category + ". Для цієї підкатегорії значення в довіднику не задані.");
+      return;
+    }
+    seasons.forEach(name => { document.getElementById("id_" + name).checked = row.seasons.includes(name); });
+    if (row.formality_min) document.getElementById("id_formality_min").value = row.formality_min;
+    if (row.formality_max) document.getElementById("id_formality_max").value = row.formality_max;
+    if (row.warmth) document.getElementById("id_warmth").value = row.warmth;
+    show("Категорія: " + row.category + ". Сезони, формальність і утеплення запропоновано за підкатегорією, перевірте їх.");
+  }
+  showCategory();
+  select.addEventListener("change", applyDefaults);
+})();
+</script>
+{% if mode == "create" %}{% load static %}<script src="{% static 'shafolad/js/digitize.js' %}?v=20261110e"></script>{% endif %}
+{% endblock %}

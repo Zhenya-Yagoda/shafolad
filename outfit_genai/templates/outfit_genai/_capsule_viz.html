@@ -1,0 +1,91 @@
+{% load static %}
+{% comment %}
+ШІ-візуалізація збереженої капсули: кнопка, перегляд готових зображень по одному, колаж вибраних комплектів і вікно
+вибору й генерації. Стан приходить із сервера; дані в Google передаються лише після окремого підтвердження.
+{% endcomment %}
+<section class="sl-card mb-3" data-capviz aria-labelledby="capviz-title"
+         data-state-url="{% url 'outfit_genai:capsule_state' saved.pk %}"
+         data-generate-url="{% url 'outfit_genai:capsule_generate' saved.pk %}"
+         data-collage-url="{% url 'outfit_genai:capsule_collage' saved.pk %}"><div class="sl-card-body">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <h2 class="h5 mb-0" id="capviz-title">ШІ-візуалізація</h2>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-capviz-open>{% include "icons/sparkles.svg" %}ШІ-візуалізація капсули</button>
+  </div>
+  <p class="small text-muted mb-2" data-capviz-empty>Зображень комплектів цієї капсули ще немає.</p>
+  <p class="small text-danger mb-2" data-capviz-error hidden></p>
+
+  <div data-capviz-viewer hidden>
+    <div class="sl-capviz-stage">
+      <button type="button" class="btn btn-outline-secondary sl-capviz-nav" data-capviz-prev aria-label="Попередній комплект">‹</button>
+      <figure class="sl-capviz-figure mb-0">
+        <button type="button" class="sl-capviz-zoom" data-capviz-zoom aria-label="Збільшити зображення"><img alt="" data-capviz-img></button>
+        <figcaption class="small mt-2">
+          <strong data-capviz-caption></strong> <span class="text-muted" data-capviz-counter></span>
+          <span class="d-block text-muted" data-capviz-label></span>
+          <ul class="sl-capviz-items mb-1" data-capviz-items></ul>
+          <label class="form-check-label"><input type="checkbox" class="form-check-input me-1" data-capviz-in-collage>У колажі</label>
+        </figcaption>
+      </figure>
+      <button type="button" class="btn btn-outline-secondary sl-capviz-nav" data-capviz-next aria-label="Наступний комплект">›</button>
+    </div>
+    <p class="small text-muted mt-2 mb-1" data-capviz-collage-hint></p>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-capviz-recollage>Скласти колаж з вибраних</button>
+
+    <div class="mt-3" data-capviz-collage hidden>
+      <h3 class="h6">Колаж вибраних комплектів</h3>
+      <p class="small text-danger mb-2" data-capviz-stale hidden>Колаж відповідає попередній версії капсули: склад речей у комплектах змінився. Скласти новий колаж? Для комплектів, зображення яких уже є, нових запитів не буде. Поточний колаж лишиться, доки новий не буде складено.</p>
+      <button type="button" class="sl-capviz-zoom" data-capviz-collage-zoom aria-label="Збільшити колаж"><img class="sl-capviz-collage" alt="Колаж ШІ-зображень комплектів капсули" data-capviz-collage-img></button>
+      <ul class="small text-muted mt-2 mb-2" data-capviz-legend></ul>
+      <a class="btn btn-sm btn-outline-secondary" data-capviz-download href="#">Завантажити колаж</a>
+    </div>
+  </div>
+</div></section>
+
+<dialog class="sl-capviz-dialog" id="capviz-dialog" aria-labelledby="capviz-dialog-title">
+  <form method="dialog" class="sl-card-body" data-capviz-form>
+    {% csrf_token %}
+    <h2 class="h5 mb-1" id="capviz-dialog-title">ШІ-візуалізація капсули</h2>
+    <p class="small text-muted mb-2">Зображення комплектів на манекені, створені штучним інтелектом Google Gemini. Деталі речей можуть трохи відрізнятися від оригіналу.</p>
+
+    <div data-capviz-step="choose">
+      <h3 class="h6 mb-1">Виберіть комплекти для візуалізації</h3>
+      <div class="d-flex gap-2 mb-2">
+        <button type="button" class="btn btn-sm btn-link p-0" data-capviz-all>Вибрати всі</button>
+        <button type="button" class="btn btn-sm btn-link p-0" data-capviz-none>Очистити вибір</button>
+      </div>
+      <div class="sl-capviz-list" data-capviz-list></div>
+      <p class="small mt-2 mb-1" data-capviz-summary role="status" aria-live="polite"></p>
+      <p class="small text-danger mb-1" data-capviz-limit-note hidden></p>
+      <div data-capviz-consent hidden>
+        <p class="small mb-1">Для створення зображень фото речей вибраних комплектів буде передано Google (Gemini). Ваші особисті фото не передаються. Кожне нове зображення – окремий платний запит, який зараховується до денного ліміту.</p>
+        <div class="form-check mb-1"><input class="form-check-input" type="checkbox" id="capviz-consent" data-capviz-consent-box>
+          <label class="form-check-label small" for="capviz-consent">Погоджуюся передати фото речей вибраних комплектів у Google</label></div>
+        <div class="form-check mb-1" data-capviz-retry hidden><input class="form-check-input" type="checkbox" id="capviz-retry" data-capviz-retry-box>
+          <label class="form-check-label small" for="capviz-retry">Розумію, що повторна спроба створить новий запит і зарахується до денного ліміту</label></div>
+      </div>
+    </div>
+
+    <div data-capviz-step="run" hidden>
+      <p class="mb-1"><span class="sl-capviz-status" data-capviz-status hidden></span></p>
+      <p class="small mb-1" data-capviz-progress-text role="status" aria-live="polite"></p>
+      <progress class="sl-capviz-progress" max="1" value="0" data-capviz-progress></progress>
+      <p class="small text-muted mb-1" data-capviz-counts></p>
+      <p class="small text-muted mb-1" data-capviz-running-hint>Якщо закрити вікно, готові зображення збережуться, а наступного разу можна продовжити з решти.</p>
+      <ul class="small mb-0" data-capviz-log></ul>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-primary" data-capviz-start disabled>{% include "icons/sparkles.svg" %}<span data-capviz-start-label>Почати</span></button>
+      <button type="button" class="btn btn-outline-secondary" data-capviz-stop hidden>Зупинити після поточного</button>
+      <button type="button" class="btn btn-outline-secondary" data-capviz-back hidden>Вибрати інші комплекти</button>
+      <button type="button" class="btn btn-link" data-capviz-close>Закрити</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="sl-capviz-zoom-dialog" id="capviz-zoom" aria-label="Збільшене зображення">
+  <form method="dialog"><button class="btn btn-sm btn-light sl-capviz-zoom-close" aria-label="Закрити">×</button></form>
+  <img alt="" data-capviz-zoom-img>
+</dialog>
+<link rel="stylesheet" href="{% static 'outfit_genai/capsule_viz.css' %}?v=2">
+<script src="{% static 'outfit_genai/capsule_viz.js' %}?v=3" defer></script>

@@ -1,0 +1,4 @@
+{# Кнопка генеративної візуалізації: лише коли модуль увімкнено (є GEMINI_API_KEY) і картка має підписані дані. #}
+{% if genai_enabled and outfit.rating_token %}
+<button type="button" class="btn btn-sm btn-outline-secondary" data-genai-open data-token="{{ outfit.rating_token }}">{% include "icons/sparkles.svg" %}ШІ-візуалізація</button>
+{% endif %}

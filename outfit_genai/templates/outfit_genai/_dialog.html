@@ -1,0 +1,35 @@
+{% load static %}
+{% comment %}
+Вікно генеративної візуалізації: спершу перевірка збереженого результату (без звернення до API), генерація -
+лише після явного підтвердження передачі фото в Google; повтор після помилки - з окремим підтвердженням.
+genai_lookup_url / genai_generate_url - необов'язкові адреси іншого джерела складу (календар: підтверджений образ за
+номером плану); за замовчуванням - адреси «Образів» (підписаний токен картки).
+{% endcomment %}
+{% url 'outfit_genai:lookup' as default_lookup_url %}{% url 'outfit_genai:generate' as default_generate_url %}
+<dialog class="sl-rating-dialog sl-genai-dialog" id="genai-dialog" aria-labelledby="genai-title"
+        data-lookup-url="{% firstof genai_lookup_url default_lookup_url %}" data-generate-url="{% firstof genai_generate_url default_generate_url %}">
+  <form method="dialog" class="sl-card-body" data-genai-form>
+    {% csrf_token %}
+    <h2 class="h5 mb-1" id="genai-title">ШІ-візуалізація образу</h2>
+    <p class="small text-muted mb-2">Зображення образу на манекені, створене штучним інтелектом Google Gemini.
+      Деталі речей можуть трохи відрізнятися від оригіналу.</p>
+    <div data-genai-result hidden><img class="sl-genai-image" alt="Згенероване зображення образу на манекені" data-genai-img>
+      <p class="small text-muted mt-1 mb-0" data-genai-note></p></div>
+    <div data-genai-consent hidden>
+      <p class="small mb-2">Для створення зображення фото речей цього образу буде передано Google (Gemini).
+        Ваші особисті фото не передаються.</p>
+      <div class="form-check mb-1"><input class="form-check-input" type="checkbox" id="genai-consent" data-genai-consent-box>
+        <label class="form-check-label small" for="genai-consent">Погоджуюся передати фото речей цього образу в Google</label></div>
+      <div class="form-check mb-1" data-genai-retry hidden><input class="form-check-input" type="checkbox" id="genai-retry" data-genai-retry-box>
+        <label class="form-check-label small" for="genai-retry">Розумію, що повторна спроба створить новий запит і зарахується до денного ліміту</label></div>
+      <p class="small text-muted mb-0" data-genai-usage></p>
+    </div>
+    <div class="sl-analyze-status mt-2" data-genai-status role="status" aria-live="polite"></div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-primary" data-genai-generate hidden>{% include "icons/sparkles.svg" %}<span data-genai-generate-label>Згенерувати</span></button>
+      <button type="button" class="btn btn-outline-secondary" data-genai-refresh hidden>Перевірити ще раз</button>
+      <button type="button" class="btn btn-link" data-genai-close>Закрити</button>
+    </div>
+  </form>
+</dialog>
+<script src="{% static 'outfit_genai/genai.js' %}?v=3" defer></script>

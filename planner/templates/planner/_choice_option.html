@@ -1,0 +1,31 @@
+{% load planner_tags %}
+{% comment %}
+Один варіант у компактному переліку вибору (outfit, g, position, name - ім'я радіокнопки, checked).
+Радіокнопка - вибір варіанта групи (зберігається лише кнопкою «Зберегти вибрані образи»; у режимі заміни
+replace_mode - кнопкою «Підтвердити заміну»). «Показати деталі» - лише перегляд: показує «Дошку образу» й пояснення
+цього варіанта в спільній панелі групи (_choice_detail.html) і вибору не змінює. Стани рядка розділено: is-chosen
+(вибраний кружечком, позначка «вибрано») і is-previewed (деталі показано в панелі, позначка «деталі в панелі нижче»);
+решта рядків - без виділення. Склад - мініатюри з назвою, кольором і позначкою знімного шару; дані дошки
+й пояснення - у прихованих елементах варіанта, без повторення кнопок у кожному рядку.
+{% endcomment %}
+<li class="sl-choice-option{% if checked %} is-chosen is-previewed{% endif %}" data-choice-option data-board-id="{{ outfit.board_id }}"{% if replace_mode %} data-replace-mode{% endif %}>
+  <div class="sl-choice-head">
+    <label class="sl-choice-label">
+      <input class="form-check-input" type="radio" name="{{ name }}" value="{{ outfit.confirm_token }}"{% if checked %} checked{% endif %} data-choice-radio>
+      <span class="sl-choice-title">{% if position == 1 %}Рекомендований образ{% else %}Альтернатива {{ position|add:"-1" }}{% endif %}</span>
+      {% if position == 1 %}<span class="sl-opt-tag is-recommended">рекомендує система</span>{% endif %}
+      {% if outfit.same_as_confirmed %}<span class="sl-opt-tag is-same">як підтверджений</span>{% endif %}
+      {% if outfit.keys.stream == "P" and has_personal %}<span class="small text-muted">з урахуванням уподобань</span>{% endif %}
+    </label>
+    <span class="sl-opt-tags">
+      <span class="sl-opt-tag is-chosen" data-tag-chosen{% if not checked %} hidden{% endif %}>{% include "icons/check.svg" %}<span data-tag-chosen-text>{% if replace_mode %}вибрано для заміни{% else %}вибрано{% endif %}</span></span>
+      <span class="sl-opt-tag is-viewing" data-tag-viewing{% if not checked %} hidden{% endif %}>деталі в панелі нижче</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary sl-choice-view" data-choice-view aria-pressed="{% if checked %}true{% else %}false{% endif %}">Показати деталі<span class="visually-hidden">: {% if position == 1 %}рекомендований образ{% else %}альтернатива {{ position|add:"-1" }}{% endif %}</span></button>
+    </span>
+  </div>
+  <ul class="sl-planner-thumbs sl-choice-thumbs list-unstyled mb-0" data-choice-thumbs>
+    {% for part in outfit.items %}<li><img src="{% url 'wardrobe:item_photo' part.item.pk %}" alt="" loading="lazy" width="64" height="64"><span>{{ part.item.subcategory.name }}{% if part.item.color %}, {{ part.item.color.name|lower }}{% endif %}{% if part.removable %} · знімний{% endif %}</span></li>{% endfor %}
+  </ul>
+  {% if visualization_enabled %}{% board_caption day g.separate position|add:"-1" as caption %}{% planner_board_data outfit g.board_venue outfit.board_id caption %}{% endif %}
+  <template data-choice-notes>{% if outfit.notes %}<ul class="mb-0">{% for n in outfit.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}</template>
+</li>

@@ -1,0 +1,32 @@
+{% comment %}
+Спільний шаблон збереженої оцінки капсули засобами ШІ (capsule_eval.result_view).
+ev - дані для відображення;
+outdated - ознака неактуальності оцінки після зміни даних капсули;
+compact - скорочене подання у списку оцінених капсул.
+Бали користувача відповідають моменту запиту до ШІ. Відсутні бали не замінюються нулями.
+{% endcomment %}
+{% with row=ev.row %}
+{% if outdated %}<p class="small mb-2" data-cai-outdated><strong>Це попередня оцінка:</strong> після неї змінилися фото чи характеристики речей капсули.</p>{% endif %}
+{% if not compact %}
+<p class="mb-1"><strong>Загальна оцінка: {% if ev.assessable %}{{ row.overall }} з 5{% else %}не визначено{% endif %}</strong>
+  <span class="small text-muted">· оцінено {{ row.finished_at|date:"d.m.Y" }}</span></p>
+{% endif %}
+{% if not ev.assessable %}<p class="small text-muted mb-1" data-cai-not-assessable>ШІ повідомив, що даних недостатньо для загальної оцінки{% if ev.overall_reason %}: {{ ev.overall_reason }}{% else %}.{% endif %}</p>{% endif %}
+{% if row.summary %}<p class="mb-2">{{ row.summary }}</p>{% endif %}
+<p class="small fw-semibold mb-1">Оцінки за критеріями</p>
+<table class="table table-sm mb-1 sl-ai-table" data-cai-table>
+  <thead><tr><th scope="col">Критерій</th><th scope="col">Ваша оцінка на момент запиту</th><th scope="col">Оцінка ШІ</th></tr></thead>
+  <tbody>{% for a in ev.rows %}<tr data-cai-row="{{ a.name }}"><th scope="row" class="fw-normal">{{ a.label }}</th>
+    <td>{% if a.user %}{{ a.user }} з 5{% else %}<span class="text-muted">не оцінено</span>{% endif %}</td>
+    <td>{% if a.ai %}{{ a.ai }} з 5{% else %}<span class="text-muted">не визначено</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+{% if ev.changed %}<p class="small text-muted mb-1">Після запиту ви змінили свою оцінку; для порівняння використано оцінку на момент запиту.</p>{% endif %}
+{% if ev.explain or ev.remarks %}
+<details class="small mt-2 sl-ai-details">
+  <summary>Детальні пояснення та зауваження</summary>
+  {% if ev.explain %}<ul class="list-unstyled mt-2 mb-2">{% for e in ev.explain %}<li><strong>{{ e.label }}.</strong> {{ e.text }}</li>{% endfor %}</ul>{% endif %}
+  {% if ev.remarks %}<p class="fw-semibold mb-1">Зауваження</p>
+  <ul class="mb-0">{% for r in ev.remarks %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+</details>
+{% endif %}
+{% endwith %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ saved.title }}{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="capsule-title">
+  <div><h1 id="capsule-title">{{ saved.title }}</h1>
+    <p class="sl-hero-count">{{ result.kind_label }}{% if saved.weather_mode == "forecast" %} · прогноз {{ saved.date_from|date:"d.m" }}–{{ saved.date_to|date:"d.m.Y" }}{% endif %}{% if saved.location_name %} · {{ saved.location_name }}{% endif %}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:list' %}">{% include "icons/arrow-left.svg" %}Мої капсули</a>
+    <a class="btn btn-outline-primary" href="{% url 'capsules:builder' %}?from={{ saved.pk }}">{% include "icons/refresh.svg" %}Сформувати знову</a>
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:delete' saved.pk %}">{% include "icons/trash.svg" %}Видалити</a>
+  </div>
+</section>
+<p class="small text-muted">Збережений результат від {{ saved.created_at|date:"d.m.Y H:i" }}; образи не перераховуються. Статус речей показано актуальний.</p>
+{% if saved.weather_mode == "forecast" %}<p class="small text-muted" data-forecast-note>Погоду взято з прогнозу на момент формування. Якщо сформувати капсулу знову, буде використано свіжий прогноз, і результат може відрізнятися.</p>{% endif %}
+{% if genai_enabled %}{% include "outfit_genai/_capsule_viz.html" %}{% endif %}
+{% include "capsules/_universal_result.html" with can_exclude=False %}
+{# Оцінювання (власне й ШІ) - лише для результату з хоча б одним образом #}
+{% if result.outfits %}{% include "capsules/_rating_section.html" with capsule_id=saved.pk %}
+{% if ai_eval %}{% include "outfit_genai/_capsule_eval.html" %}{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'capsules/capsules_v3.css' %}?v=12">
+<script src="{% static 'capsules/capsule_rating.js' %}?v=2" defer></script>{% endblock %}

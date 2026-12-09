@@ -1,0 +1,7 @@
+{% comment %}Одноразовий підсумок підтвердження (POST -> redirect -> GET, без скрипта).{% endcomment %}
+{% if confirm_result %}
+<section class="sl-card mb-3 sl-confirm-result" role="status"><div class="sl-card-body">
+  <p class="mb-1"><strong>{{ confirm_result.summary }}</strong></p>
+  <ul class="small mb-0">{% for r in confirm_result.rows %}<li class="{% if r.ok %}text-success{% else %}text-danger{% endif %}">{{ r.label }}: {{ r.message }}</li>{% endfor %}</ul>
+</div></section>
+{% endif %}

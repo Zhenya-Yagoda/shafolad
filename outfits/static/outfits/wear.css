@@ -1,0 +1,31 @@
+/* Історія використання: компактні картки записів. Кольори й радіуси - змінні ШафоЛаду (shafolad.css). */
+.sl-wear-stats { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem;
+  color: var(--sl-text-muted); font-weight: 600; }
+.sl-wear-num { color: var(--sl-text); font-weight: 800; }
+.sl-wear-list { display: grid; gap: .6rem; margin: 0; padding: 0; }
+.sl-wear-record { padding: .65rem .85rem; }
+.sl-wear-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.sl-wear-muted { color: var(--sl-text-muted); font-weight: 400; }
+.sl-wear-thumbs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0 .25rem; padding: 0; }
+.sl-wear-thumbs a { display: block; border-radius: 6px; }
+.sl-wear-thumbs a:hover, .sl-wear-thumbs a:focus-visible { outline: 2px solid var(--sl-cappuccino); }
+.sl-wear-thumbs img, .sl-wear-items img { display: block; object-fit: contain; background: #fff; border-radius: 6px;
+  border: 1px solid var(--sl-border); }
+.sl-wear-thumbs img { width: 56px; height: 56px; }
+.sl-wear-more { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 6px;
+  background: var(--sl-latte); font-weight: 700; }
+.sl-wear-details > summary { cursor: pointer; color: var(--sl-mocha); font-weight: 700; font-size: .9rem; width: fit-content; }
+.sl-wear-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .35rem .75rem;
+  margin: .5rem 0 0; padding: 0; }
+.sl-wear-items a { display: flex; align-items: center; gap: .5rem; min-width: 0; color: var(--sl-text); text-decoration: none;
+  padding: .2rem; border-radius: 6px; }
+.sl-wear-items a:hover, .sl-wear-items a:focus-visible { background: var(--sl-cream); color: var(--sl-text); }
+.sl-wear-items img { width: 40px; height: 40px; flex: none; }
+.sl-wear-items span { overflow-wrap: anywhere; font-size: .9rem; }
+@media (max-width: 420px) {
+  .sl-wear-record { padding: .55rem .65rem; }
+  .sl-wear-head { gap: .25rem .5rem; }
+  .sl-wear-weekday { display: none; }                 /* дата й кількість речей уміщуються в один рядок із кнопкою */
+  .sl-wear-thumbs { gap: .3rem; }
+  .sl-wear-thumbs img, .sl-wear-more { width: 40px; height: 40px; }
+}

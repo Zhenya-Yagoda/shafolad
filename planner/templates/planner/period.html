@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+{# Календар на 7 або 14 днів: події з перемикачами, підтверджені образи й вибір днів для «Плану на вибрані дні». #}
+{% block title %}Календар{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="planner-title">
+  <div><h1 id="planner-title">Календар</h1>
+    <p class="sl-hero-count">{{ start|date:"d.m.Y" }} – {{ end|date:"d.m.Y" }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'planner:calendar_event_new' %}?day={{ start|date:'Y-m-d' }}">{% include "icons/plus.svg" %}Додати подію</a>
+    {% if last_plan_url %}<a class="btn btn-outline-secondary" href="{{ last_plan_url }}">До плану на вибрані дні</a>{% endif %}
+  </div>
+</section>
+
+{% include "planner/_confirm_result.html" %}
+<form method="get" class="sl-planner-period mb-3" aria-label="Період">
+  <a class="btn btn-sm btn-outline-secondary" href="?start={{ prev|date:'Y-m-d' }}&amp;days={{ days }}" aria-label="Попередній період">‹</a>
+  <label class="form-label mb-0" for="period-start">З</label>
+  <input class="form-control form-control-sm" type="date" id="period-start" name="start" value="{{ start|date:'Y-m-d' }}">
+  <label class="form-label mb-0" for="period-days">Тривалість</label>
+  <select class="form-select form-select-sm" id="period-days" name="days">
+    <option value="7"{% if days == 7 %} selected{% endif %}>7 днів</option>
+    <option value="14"{% if days == 14 %} selected{% endif %}>14 днів</option>
+  </select>
+  <button type="submit" class="btn btn-sm btn-outline-secondary">Показати</button>
+  <a class="btn btn-sm btn-outline-secondary" href="?start={{ next_start|date:'Y-m-d' }}&amp;days={{ days }}" aria-label="Наступний період">›</a>
+  <a class="btn btn-sm btn-link" href="{% url 'planner:calendar_period' %}">Сьогодні</a>
+</form>
+
+<p class="small text-muted sl-planner-hint">На один день можна внести кілька подій: система шукає один образ для всіх врахованих подій дня. Якщо для якоїсь події потрібен інший образ, позначте її «Окремий образ». Потім позначте дні галочкою «Підібрати» й натисніть «Підібрати образи для вибраних днів». Зберігати конкретні образи можна на наступній сторінці - «План на вибрані дні».</p>
+{% if not has_location %}
+<p class="small text-muted">У параметрах профілю не вказано місто: для подій надворі чи з дорогою вкажіть місто події або температуру вручну.</p>
+{% endif %}
+
+<form method="get" action="{% url 'planner:calendar_plan' %}" data-planner-days data-planner-period>
+  <div class="sl-planner-days">
+    {% for row in rows %}
+    <section class="sl-card sl-planner-day{% if row.day == today %} is-today{% endif %}" aria-labelledby="day-{{ row.day|date:'Ymd' }}"><div class="sl-card-body">
+      <div class="sl-planner-day-head">
+        <label class="sl-planner-pick">
+          <input class="form-check-input" type="checkbox" name="day" value="{{ row.day|date:'Y-m-d' }}"{% if not row.events %} disabled{% endif %}>
+          <span class="small">Підібрати</span><span class="visually-hidden"> образи на {{ row.day|date:'d.m' }}</span>
+        </label>
+        <h2 class="h6 mb-0" id="day-{{ row.day|date:'Ymd' }}">{{ row.day|date:"l, d.m" }}{% if row.day == today %} · сьогодні{% endif %}</h2>
+        <span class="small text-muted">{% if row.in_forecast %}прогноз доступний{% else %}поза прогнозом: лише ручна температура{% endif %}</span>
+        <span class="ms-auto d-flex gap-2">
+          {% if row.events %}<a class="btn btn-sm btn-outline-primary" href="{% url 'planner:calendar_day' row.day|date:'Y-m-d' %}">План дня</a>{% endif %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'planner:calendar_event_new' %}?day={{ row.day|date:'Y-m-d' }}&amp;next={{ request.get_full_path|urlencode }}">{% include "icons/plus.svg" %}Додати подію<span class="visually-hidden"> на {{ row.day|date:'d.m' }}</span></a>
+        </span>
+      </div>
+      {% if row.events %}
+      <ul class="sl-planner-events list-unstyled mb-0">
+        {% for e in row.events %}
+        <li class="sl-planner-event{% if not e.included %} is-off{% endif %}">
+          <div class="sl-planner-event-main">
+            <strong>{{ e.title }}</strong>
+            <span class="small text-muted">{{ e.time_label }} · {{ e.type_label }}{% if e.place_name %} · {{ e.place_name }}{% endif %}{% if e.t_min is not None %} · {{ e.t_min|floatformat:"-1" }}…{{ e.t_max|floatformat:"-1" }} °C вручну{% endif %}</span>
+            {% if e.needs_venue %}<span class="small"><span class="sl-status text-danger">укажіть місце</span></span>{% endif %}
+          </div>
+          {% comment %}
+          Перемикачі показують поточний стан (role="switch", aria-checked); натискання надсилає POST-форму перемикача
+          (toggle-inc / toggle-sep). «Змінити» - звичайна кнопка з підписом; «Видалити» - менш помітна й веде
+          на сторінку підтвердження.
+          {% endcomment %}
+          <div class="sl-planner-event-actions">
+            <div class="sl-event-switches" role="group" aria-label="Участь події «{{ e.title }}» у підборі">
+              <button type="submit" class="sl-switch" form="toggle-inc-{{ e.pk }}" role="switch" aria-checked="{% if e.included %}true{% else %}false{% endif %}">
+                <span class="sl-switch-track" aria-hidden="true"><span class="sl-switch-knob"></span></span>
+                <span class="sl-switch-label">Враховувати в підборі<span class="visually-hidden"> «{{ e.title }}»</span></span>
+              </button>
+              <button type="submit" class="sl-switch" form="toggle-sep-{{ e.pk }}" role="switch" aria-checked="{% if e.separate_outfit %}true{% else %}false{% endif %}"{% if not e.included %} disabled title="Доступно, коли подія враховується в підборі"{% endif %}>
+                <span class="sl-switch-track" aria-hidden="true"><span class="sl-switch-knob"></span></span>
+                <span class="sl-switch-label">Окремий образ<span class="visually-hidden"> для «{{ e.title }}»</span></span>
+              </button>
+            </div>
+            <div class="sl-event-manage">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'planner:calendar_event_edit' e.pk %}?next={{ request.get_full_path|urlencode }}">{% include "icons/pencil.svg" %}Змінити<span class="visually-hidden"> «{{ e.title }}»</span></a>
+              <a class="btn btn-sm btn-link sl-event-delete" href="{% url 'planner:calendar_event_delete' e.pk %}?next={{ request.get_full_path|urlencode }}">{% include "icons/trash.svg" %}Видалити<span class="visually-hidden"> «{{ e.title }}»</span></a>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="small text-muted mb-0">Подій немає. Додайте одну чи кілька подій цього дня.</p>
+      {% endif %}
+      {% for pv in row.plans %}
+      {% comment %}
+      Підпис - з фактичних зв'язків плану з подіями (знімки подій); посилання веде до картки цього образу на сторінці
+      «План дня» (id="plan-<номер>" у _plan_card.html), а не до початку сторінки.
+      {% endcomment %}
+      {% url 'planner:calendar_day' row.day|date:'Y-m-d' as day_url %}
+      <div class="sl-planner-plan-mini">
+        <p class="small mb-1"><a class="sl-plan-mini-link" href="{{ day_url }}#plan-{{ pv.plan.pk }}" data-plan-link="{{ pv.plan.pk }}"{% if pv.events_full %} title="{{ pv.events_full }}"{% endif %}><strong>{{ pv.kind_label }}{% if pv.events_short %}:{% endif %}</strong> {{ pv.events_short }}{% if pv.events_full and pv.events_full != pv.events_short %}<span class="visually-hidden">. Події: {{ pv.events_full }}</span>{% endif %}<span class="visually-hidden">. Відкрити в плані дня</span></a>
+          {% include "planner/_plan_state.html" %}</p>
+        <a class="sl-plan-mini-thumbs" href="{{ day_url }}#plan-{{ pv.plan.pk }}" tabindex="-1" aria-hidden="true">{% include "planner/_plan_thumbs.html" %}</a>
+      </div>
+      {% endfor %}
+    </div></section>
+    {% endfor %}
+  </div>
+  <div class="sl-planner-run">
+    <input type="hidden" name="run" value="1">
+    <button type="submit" class="btn btn-primary">{% include "icons/sparkles.svg" %}Підібрати образи для вибраних днів</button>
+    <span class="small text-muted">Крок 1 із 2: позначені дні - для підбору. Збереження образів - на сторінці плану. Невраховані події не беруть участі.</span>
+  </div>
+</form>
+
+{% for row in rows %}{% for e in row.events %}
+<form method="post" action="{% url 'planner:calendar_event_toggle' e.pk %}" id="toggle-inc-{{ e.pk }}" hidden>{% csrf_token %}<input type="hidden" name="field" value="included"><input type="hidden" name="next" value="{{ request.get_full_path }}"></form>
+<form method="post" action="{% url 'planner:calendar_event_toggle' e.pk %}" id="toggle-sep-{{ e.pk }}" hidden>{% csrf_token %}<input type="hidden" name="field" value="separate_outfit"><input type="hidden" name="next" value="{{ request.get_full_path }}"></form>
+{% endfor %}{% endfor %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'planner/planner.css' %}?v=8">
+<script src="{% static 'planner/planner.js' %}?v=8" defer></script>{% endblock %}

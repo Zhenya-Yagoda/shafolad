@@ -1,0 +1,34 @@
+{% comment %}
+Шкали оцінки капсули 1-5. Параметри: rating_scales (ratings.scales_for, з поточними значеннями), prefix (унікальний
+для сторінки), action (адреса форми; без неї - rating_save), token (чернетка конструктора) або capsule_id (збережена
+капсула), rating (наявна оцінка: підпис кнопки), ajax (збереження через capsule_rating.js без перезавантаження).
+Поточні бали позначаються вибраними; необов'язкова шкала має варіант «не оцінювати» з порожнім значенням.
+{% endcomment %}
+<form method="post" action="{% if action %}{{ action }}{% else %}{% url 'capsules:rating_save' %}{% endif %}"
+      class="sl-crate-form" data-crate-form{% if ajax %} data-crate-ajax{% endif %}>
+  {% csrf_token %}
+  {% if token %}<input type="hidden" name="token" value="{{ token }}">{% endif %}
+  {% if capsule_id %}<input type="hidden" name="capsule" value="{{ capsule_id }}">{% endif %}
+  <div class="sl-crate-grid">
+    {% for s in rating_scales %}
+    <fieldset class="sl-crate-scale" data-crate-scale="{{ s.name }}">
+      <legend class="sl-crate-label">{{ s.label }}{% if s.required %} <span class="sl-crate-req">(обов'язково)</span>{% endif %}</legend>
+      <p class="sl-crate-question">{{ s.question }}</p>
+      <div class="sl-crate-stars">
+        {% for n in "12345" %}
+        <input class="visually-hidden" type="radio" name="{{ s.name }}" id="{{ prefix }}-{{ s.name }}-{{ n }}" value="{{ n }}"{% if s.value|stringformat:"s" == n %} checked{% endif %}{% if s.required %} required{% endif %}>
+        <label class="sl-crate-star" for="{{ prefix }}-{{ s.name }}-{{ n }}" title="{{ n }} з 5"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} з 5</span></label>
+        {% endfor %}
+        {% if not s.required %}
+        <input class="visually-hidden" type="radio" name="{{ s.name }}" id="{{ prefix }}-{{ s.name }}-0" value=""{% if s.value is None %} checked{% endif %}>
+        <label class="sl-crate-clear" for="{{ prefix }}-{{ s.name }}-0" title="Не оцінювати">не оцінювати</label>
+        {% endif %}
+      </div>
+    </fieldset>
+    {% endfor %}
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+    <button type="submit" class="btn btn-sm btn-primary">{% include "icons/check.svg" %}<span data-crate-submit-label>{% if rating %}Оновити оцінку{% else %}Зберегти оцінку{% endif %}</span></button>
+    <span class="small" data-crate-status role="status" aria-live="polite"></span>
+  </div>
+</form>

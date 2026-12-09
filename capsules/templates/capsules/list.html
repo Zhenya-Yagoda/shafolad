@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мої капсули{% endblock %}
+{% block content %}
+<section class="sl-hero" aria-labelledby="capsules-list-title">
+  <div><h1 id="capsules-list-title">Мої капсули</h1><p class="sl-hero-count">Збережено: {{ capsules|length }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'capsules:rating_list' %}">{% include "icons/star.svg" %}Оцінені капсули</a>
+    <a class="btn btn-primary" href="{% url 'capsules:builder' %}">{% include "icons/plus.svg" %}Нова капсула</a>
+  </div>
+</section>
+{% if capsules %}
+<form method="get" class="sl-capsule-sort mb-3">
+  <label class="form-label mb-0" for="capsule-sort">Сортувати</label>
+  <select class="form-select form-select-sm" id="capsule-sort" name="sort" onchange="this.form.submit()">
+    {% for value, label in sorts %}<option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Показати</button></noscript>
+</form>
+<div class="sl-capsule-rows">
+  {% for c in capsules %}
+  <article class="sl-card sl-capsule-row"><div class="sl-card-body">
+    <div class="sl-capsule-row-main">
+      <h2 class="h6 mb-1"><a href="{{ c.get_absolute_url }}">{{ c.title }}</a></h2>
+      <p class="small text-muted mb-2">{% if c.is_v3 %}{{ c.kind_label }}{% if c.weather_mode == "forecast" %} · прогноз {{ c.date_from|date:"d.m" }}–{{ c.date_to|date:"d.m.Y" }}{% endif %}{% if c.location_name %} · {{ c.location_name }}{% endif %}{% else %}<span class="sl-status" data-legacy>Попередня версія</span>{% endif %}</p>
+      {% if c.thumbs %}<ul class="sl-capsule-thumbs list-unstyled" aria-label="Речі капсули">
+        {% for it in c.thumbs %}<li><img class="sl-capsule-thumb" src="{% url 'wardrobe:item_photo' it.pk %}" alt="{{ it.subcategory.name }}" width="40" height="40" loading="lazy" onerror="this.onerror=null;this.removeAttribute('src');this.classList.add('is-missing')"></li>{% endfor %}
+        {% if c.thumbs_more %}<li class="sl-capsule-thumb sl-capsule-more" aria-label="ще {{ c.thumbs_more }}">+{{ c.thumbs_more }}</li>{% endif %}
+      </ul>{% endif %}
+      <p class="small mb-0">{% if c.is_v3 %}Виконано вимог: {{ c.coverage }} з {{ c.total_needs }} · {% endif %}збережено {{ c.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+    <div class="sl-capsule-row-actions">
+      {% if c.is_v3 %}<a class="btn btn-sm btn-outline-primary" href="{{ c.get_absolute_url }}">Переглянути</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'capsules:builder' %}?from={{ c.pk }}">{% include "icons/refresh.svg" %}Сформувати знову</a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'capsules:delete' c.pk %}">{% include "icons/trash.svg" %}Видалити</a>
+    </div>
+  </div></article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="sl-card"><div class="sl-card-body"><p class="mb-0">Збережених капсул ще немає. <a href="{% url 'capsules:builder' %}">Сформувати капсулу</a></p></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<link rel="stylesheet" href="{% static 'capsules/capsules_v3.css' %}?v=11">{% endblock %}
